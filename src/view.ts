@@ -1,8 +1,8 @@
 // Draws the grid and tray on a <canvas>, handles drag & drop, and runs the animations.
 import { SIZE, fullLines, fitsAnywhere } from './board';
 import type { Game, PlaceResult, TrayPiece } from './game';
+import { COLORS, drawBlock } from './blocks';
 
-export const COLORS = ['#ff6b6b', '#ffa94d', '#ffd43b', '#69db7c', '#38d9a9', '#4dabf7', '#9775fa', '#f783ac'];
 const EMPTY_CELL = '#2c3463';
 const GRID_BG = '#222a55';
 const HIGHLIGHT = 'rgba(255,255,255,0.35)';
@@ -59,12 +59,6 @@ const easeOutBack = (t: number) => {
   const c = 1.70158;
   return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2);
 };
-
-function shade(hex: string, amt: number): string {
-  const n = parseInt(hex.slice(1), 16);
-  const f = (v: number) => Math.max(0, Math.min(255, Math.round(v + (amt > 0 ? (255 - v) * amt : v * amt))));
-  return `rgb(${f(n >> 16)},${f((n >> 8) & 255)},${f(n & 255)})`;
-}
 
 /** Praise words for big moves. */
 function praise(lines: number, combo: number): string | null {
@@ -171,23 +165,7 @@ export class GameView {
     s = document.createElement('canvas');
     const px = Math.max(1, Math.round(size * this.dpr));
     s.width = s.height = px;
-    const g = s.getContext('2d')!;
-    const base = COLORS[color];
-    const inset = Math.max(1, px * 0.04);
-    const rad = px * 0.16;
-    const x = inset, y = inset, d = px - inset * 2;
-    g.fillStyle = shade(base, -0.3);
-    g.beginPath();
-    g.roundRect(x, y, d, d, rad);
-    g.fill();
-    g.fillStyle = base;
-    g.beginPath();
-    g.roundRect(x, y, d, d - px * 0.09, rad);
-    g.fill();
-    g.fillStyle = shade(base, 0.35);
-    g.beginPath();
-    g.roundRect(x + d * 0.14, y + d * 0.1, d * 0.72, d * 0.14, d * 0.07);
-    g.fill();
+    drawBlock(s.getContext('2d')!, px, COLORS[color]);
     this.sprites.set(key, s);
     return s;
   }
