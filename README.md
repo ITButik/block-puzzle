@@ -1,6 +1,6 @@
-# Block Puzzle
+# Gem Block Puzzle
 
-A simple block puzzle game for Android. Drag pieces onto an 8×8 grid and fill whole rows or columns to clear them.
+A relaxing gem block puzzle game for Android. Drag pieces onto an 8×8 grid and fill whole rows or columns to clear them.
 
 ## How to test (on your Android phone)
 
@@ -10,9 +10,13 @@ A simple block puzzle game for Android. Drag pieces onto an 8×8 grid and fill w
 3. Open the downloaded file (from the browser's download bar or your Files app) and tap **Install**.
    - The first time, Android says installing apps from this source is blocked. Tap **Settings**, turn on **Allow from this source** (also called "Install unknown apps"), go back and tap **Install** again.
    - If Google Play Protect warns you, tap **More details → Install anyway**. This is normal for test apps that aren't on the Play Store yet.
-4. Open **Block Puzzle**. The small text at the bottom of the Home screen (e.g. "Build 7 · 2026-12-13") shows which build you have. It should match the build number on the release page.
+4. Open **Gem Block Puzzle**. The small text at the bottom of the Home screen (e.g. "Build 7 · 2026-12-13") shows which build you have. It should match the build number on the release page.
 
 New builds install over the old one and keep your best score.
+
+> **Build 11 and later** use the new app ID `com.itbutik.gemblockpuzzle`. They install as a new app: uninstall the old "Block Puzzle" (its test scores are not carried over).
+
+**Publishing on Google Play:** see **[PLAY_STORE_GUIDE.md](PLAY_STORE_GUIDE.md)**. Store texts and pictures are in the [`store/`](store/) folder.
 
 ### What to try (Phase 1)
 - Tap **Play**. Drag a piece from the bottom tray onto the grid. The piece floats above your finger and a faded "ghost" shows where it will land.
@@ -47,6 +51,11 @@ All ads are Google's **test ads** (they say "Test Ad" and earn nothing). Ads nee
 - **Continue:** on Classic "No more moves", tap the orange **Continue** button, watch the test ad to the end, and you get 3 new pieces that fit, with your score kept. Only once per game, at most 10 a day. If you close the ad early, you get no reward. If no ad is ready, the button is hidden.
 - **Full-screen ad:** only when you leave a finished game, never in your first 2 games, then at most once every 3 games and at least 2 minutes apart.
 - **Privacy options:** in Settings. Google's consent form only appears in regions that require it (e.g. Europe/UK), so in India it usually says nothing needs changing.
+
+### What to try (Phase 4: release prep)
+- The app is now called **Gem Block Puzzle**, with a gem icon on your home screen and a gem start-up screen.
+- Settings → **Privacy policy** opens the policy page in your browser (after Step 1 of the guide).
+- On small phones the score and "BEST · MEDIUM" label fit on one line.
 
 ## One-time setup: test signing key (GitHub Secrets)
 
