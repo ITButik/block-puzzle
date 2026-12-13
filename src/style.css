@@ -61,8 +61,7 @@ html, body {
 h1 { font-size: 40px; font-weight: 800; letter-spacing: 0.5px; }
 h2 { font-size: 26px; font-weight: 800; margin-bottom: 4px; }
 .logo { display: flex; flex-direction: column; align-items: center; gap: 14px; margin-bottom: 24px; }
-.logo-blocks { display: grid; grid-template-columns: 40px 40px; gap: 6px; }
-.logo-blocks i { width: 40px; height: 40px; border-radius: 9px; box-shadow: inset 0 -5px 0 rgba(0,0,0,0.25); }
+.logo-blocks { width: 92px; height: 92px; animation: bob 2.4s ease-in-out infinite; }
 .best-line { color: #aab3e6; font-size: 18px; }
 .best-line b { color: #ffd43b; }
 .label { font-size: 13px; letter-spacing: 2px; color: #aab3e6; }
@@ -88,10 +87,6 @@ h2 { font-size: 26px; font-weight: 800; margin-bottom: 4px; }
 @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes pop-in { from { transform: scale(0.85); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 .icon-btn.corner { position: absolute; top: calc(14px + env(safe-area-inset-top)); right: 16px; }
-.logo-blocks i { animation: bob 2.4s ease-in-out infinite; }
-.logo-blocks i:nth-child(2) { animation-delay: 0.15s; }
-.logo-blocks i:nth-child(3) { animation-delay: 0.3s; }
-.logo-blocks i:nth-child(4) { animation-delay: 0.45s; }
 @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
 #hud-score.bump { animation: bump 0.25s ease-out; }
 @keyframes bump { 0% { transform: scale(1); } 40% { transform: scale(1.18); } 100% { transform: scale(1); } }
@@ -111,14 +106,3 @@ h2 { font-size: 26px; font-weight: 800; margin-bottom: 4px; }
 .toggle-row input:checked + .switch { background: #38c172; }
 .toggle-row input:checked + .switch::after { transform: translateX(24px); }
 .settings-note { color: #8e97cc; font-size: 14px; text-align: center; margin: 8px 0; }
-/* Shiny logo blocks matching the in-game blocks */
-.logo-blocks i {
-  position: relative;
-  background: var(--c); /* fallback for older phones */
-  background: linear-gradient(180deg, color-mix(in srgb, var(--c) 75%, #fff) 0%, var(--c) 55%, color-mix(in srgb, var(--c) 85%, #000) 100%);
-  box-shadow: inset 0 -5px 0 rgba(0, 0, 0, 0.3), inset 0 0 0 2px rgba(255, 255, 255, 0.35), 0 4px 12px color-mix(in srgb, var(--c) 40%, transparent);
-}
-.logo-blocks i::after {
-  content: ''; position: absolute; left: 7px; top: 6px; width: 9px; height: 6px;
-  border-radius: 50%; background: rgba(255, 255, 255, 0.9); transform: rotate(-35deg);
-}

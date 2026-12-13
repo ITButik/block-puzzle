@@ -6,6 +6,7 @@ import { storage } from './storage';
 import { settings, saveSettings } from './settings';
 import { sfx, unlockAudio, suspendAudio } from './audio';
 import { haptics } from './haptics';
+import { COLORS, drawBlock } from './blocks';
 
 declare const __APP_VERSION__: string;
 
@@ -26,6 +27,21 @@ let best = storage.getBest();
 let overTimer = 0;
 
 $('version').textContent = __APP_VERSION__;
+
+// Home screen logo: 2×2 gem blocks drawn with the same style as the game.
+(() => {
+  const cv = $<HTMLCanvasElement>('logo-blocks');
+  const dpr = Math.min(window.devicePixelRatio || 1, 3);
+  const size = 92, cell = 46;
+  cv.width = cv.height = Math.round(size * dpr);
+  const g = cv.getContext('2d')!;
+  [0, 2, 5, 3].forEach((color, i) => {
+    const t = document.createElement('canvas');
+    t.width = t.height = Math.round(cell * dpr);
+    drawBlock(t.getContext('2d')!, t.width, COLORS[color]);
+    g.drawImage(t, (i % 2) * cell * dpr, Math.floor(i / 2) * cell * dpr);
+  });
+})();
 
 function show(name: ScreenName) {
   current = name;

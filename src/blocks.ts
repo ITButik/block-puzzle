@@ -1,7 +1,8 @@
-// How one block looks: bright "candy" style with raised edges and a glossy shine.
-// Drawn once per color/size into a small image, so it costs nothing per frame.
+// How one block looks: "Bright gem" style — a cut jewel with angled light/dark
+// edges, a shiny face and a small sparkle. Drawn once per color/size into a
+// small image, so it costs nothing per frame.
 
-export const COLORS = ['#ff4d6d', '#ff8a3d', '#ffcf33', '#3ddc6e', '#1fd1c1', '#3a9bff', '#8f5cff', '#ff5fbf'];
+export const COLORS = ['#ff3b5c', '#ff8a2a', '#ffcc22', '#2fd866', '#14d1c4', '#2f8fff', '#8a4dff', '#ff4fbf'];
 
 export function shade(hex: string, amt: number): string {
   const n = parseInt(hex.slice(1), 16);
@@ -9,58 +10,50 @@ export function shade(hex: string, amt: number): string {
   return `rgb(${f(n >> 16)},${f((n >> 8) & 255)},${f(n & 255)})`;
 }
 
+function poly(g: CanvasRenderingContext2D, pts: [number, number][], color: string) {
+  g.fillStyle = color;
+  g.beginPath();
+  g.moveTo(pts[0][0], pts[0][1]);
+  for (let i = 1; i < pts.length; i++) g.lineTo(pts[i][0], pts[i][1]);
+  g.closePath();
+  g.fill();
+}
+
 /** Draws a block filling a px×px square. */
-export function drawBlock(g: CanvasRenderingContext2D, px: number, base: string) {
-  const inset = Math.max(1, px * 0.035);
-  const x = inset, y = inset, d = px - inset * 2;
-  const rad = d * 0.2;
-  const depth = d * 0.08; // thickness of the darker bottom edge
+export function drawBlock(g: CanvasRenderingContext2D, px: number, c: string) {
+  const inset = Math.max(1, px * 0.04);
+  const x = inset, y = inset, s = px - inset * 2;
+  const b = s * 0.2; // width of the angled edges
 
-  // 1. Dark bottom edge (gives a raised, 3D look)
-  g.fillStyle = shade(base, -0.45);
+  g.save();
   g.beginPath();
-  g.roundRect(x, y, d, d, rad);
-  g.fill();
+  g.roundRect(x, y, s, s, s * 0.1);
+  g.clip();
 
-  // 2. Main body: bright at the top, richer at the bottom
-  const body = g.createLinearGradient(0, y, 0, y + d - depth);
-  body.addColorStop(0, shade(base, 0.22));
-  body.addColorStop(0.55, base);
-  body.addColorStop(1, shade(base, -0.15));
-  g.fillStyle = body;
-  g.beginPath();
-  g.roundRect(x, y, d, d - depth, rad);
-  g.fill();
+  // Angled edges: light from the top-left
+  poly(g, [[x, y], [x + s, y], [x + s - b, y + b], [x + b, y + b]], shade(c, 0.5)); // top
+  poly(g, [[x, y], [x + b, y + b], [x + b, y + s - b], [x, y + s]], shade(c, 0.22)); // left
+  poly(g, [[x + s, y], [x + s, y + s], [x + s - b, y + s - b], [x + s - b, y + b]], shade(c, -0.22)); // right
+  poly(g, [[x, y + s], [x + b, y + s - b], [x + s - b, y + s - b], [x + s, y + s]], shade(c, -0.45)); // bottom
 
-  // 3. Raised inner face
-  const f = d * 0.15;
-  const face = g.createLinearGradient(0, y + f, 0, y + d - depth - f);
-  face.addColorStop(0, shade(base, 0.04));
-  face.addColorStop(1, shade(base, 0.14));
+  // Shiny face
+  const X = x + b, Y = y + b, S = s - 2 * b;
+  const face = g.createLinearGradient(X, Y, X + S, Y + S);
+  face.addColorStop(0, shade(c, 0.25));
+  face.addColorStop(1, shade(c, -0.08));
   g.fillStyle = face;
-  g.beginPath();
-  g.roundRect(x + f, y + f, d - f * 2, d - depth - f * 2, rad * 0.6);
-  g.fill();
+  g.fillRect(X, Y, S, S);
+  poly(g, [[X, Y], [X + S * 0.6, Y], [X, Y + S * 0.6]], 'rgba(255,255,255,0.4)');
+  g.restore();
 
-  // 4. Glossy shine across the top half
-  const gloss = g.createLinearGradient(0, y, 0, y + d * 0.5);
-  gloss.addColorStop(0, 'rgba(255,255,255,0.55)');
-  gloss.addColorStop(1, 'rgba(255,255,255,0)');
-  g.fillStyle = gloss;
+  // Four-point sparkle
+  const sx = x + s * 0.27, sy = y + s * 0.27, r = s * 0.13;
+  g.fillStyle = 'rgba(255,255,255,0.95)';
   g.beginPath();
-  g.roundRect(x + d * 0.08, y + d * 0.05, d * 0.84, d * 0.42, [rad * 0.8, rad * 0.8, rad * 0.3, rad * 0.3]);
-  g.fill();
-
-  // 5. Thin bright rim on the top edge
-  g.strokeStyle = 'rgba(255,255,255,0.45)';
-  g.lineWidth = Math.max(1, px * 0.025);
-  g.beginPath();
-  g.roundRect(x + g.lineWidth / 2, y + g.lineWidth / 2, d - g.lineWidth, d - depth - g.lineWidth, rad);
-  g.stroke();
-
-  // 6. Little sparkle in the top-left corner
-  g.fillStyle = 'rgba(255,255,255,0.9)';
-  g.beginPath();
-  g.ellipse(x + d * 0.24, y + d * 0.22, d * 0.07, d * 0.05, -0.6, 0, Math.PI * 2);
+  g.moveTo(sx, sy - r);
+  g.quadraticCurveTo(sx, sy, sx + r, sy);
+  g.quadraticCurveTo(sx, sy, sx, sy + r);
+  g.quadraticCurveTo(sx, sy, sx - r, sy);
+  g.quadraticCurveTo(sx, sy, sx, sy - r);
   g.fill();
 }
