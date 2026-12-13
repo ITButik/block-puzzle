@@ -1,6 +1,5 @@
 // How blocks look in each theme. Each block is drawn once per color/size/theme
 // into a small image, so it costs nothing per frame.
-import type { Theme } from './themes';
 
 export function shade(hex: string, amt: number): string {
   const n = parseInt(hex.slice(1), 16);
@@ -47,95 +46,25 @@ function gemEdges(c: string): [string, string, string, string] {
   return [shade(c, 0.5), shade(c, 0.22), shade(c, -0.22), shade(c, -0.45)];
 }
 
-/** Draws a block filling a px×px square. */
-export function drawBlock(g: G, px: number, c: string, style: Theme['id'] = 'gem') {
+/** Draws a gem block filling a px×px square (same style in every theme). */
+export function drawBlock(g: G, px: number, c: string) {
   const inset = Math.max(1, px * 0.04);
   const x = inset, y = inset, s = px - inset * 2;
   const b = s * 0.2;
   const X = x + b, Y = y + b, S = s - 2 * b;
-
   g.save();
   g.beginPath();
   g.roundRect(x, y, s, s, s * 0.1);
   g.clip();
-
-  if (style === 'gem') {
-    bevel(g, x, y, s, b, gemEdges(c));
-    const face = g.createLinearGradient(X, Y, X + S, Y + S);
-    face.addColorStop(0, shade(c, 0.25));
-    face.addColorStop(1, shade(c, -0.08));
-    g.fillStyle = face;
-    g.fillRect(X, Y, S, S);
-    poly(g, [[X, Y], [X + S * 0.6, Y], [X, Y + S * 0.6]], 'rgba(255,255,255,0.4)');
-  } else if (style === 'ice') {
-    // Frosty crystal: pale, see-through look with white streaks
-    bevel(g, x, y, s, b, [shade(c, 0.75), shade(c, 0.5), shade(c, 0.05), shade(c, -0.2)]);
-    const face = g.createLinearGradient(X, Y, X + S, Y + S);
-    face.addColorStop(0, shade(c, 0.65));
-    face.addColorStop(1, shade(c, 0.15));
-    g.fillStyle = face;
-    g.fillRect(X, Y, S, S);
-    g.strokeStyle = 'rgba(255,255,255,0.7)';
-    g.lineWidth = Math.max(1, s * 0.04);
-    g.beginPath();
-    g.moveTo(X + S * 0.15, Y + S * 0.85);
-    g.lineTo(X + S * 0.85, Y + S * 0.15);
-    g.moveTo(X + S * 0.5, Y + S * 0.95);
-    g.lineTo(X + S * 0.95, Y + S * 0.5);
-    g.stroke();
-    g.strokeStyle = 'rgba(255,255,255,0.8)';
-    g.strokeRect(x + 0.5, y + 0.5, s - 1, s - 1);
-  } else if (style === 'lava') {
-    // Dark rock rim with a glowing hot core and cracks
-    bevel(g, x, y, s, b, [shade(c, -0.45), shade(c, -0.6), shade(c, -0.7), shade(c, -0.8)]);
-    const core = g.createRadialGradient(X + S * 0.45, Y + S * 0.45, S * 0.05, X + S / 2, Y + S / 2, S * 0.75);
-    core.addColorStop(0, shade(c, 0.75));
-    core.addColorStop(0.45, shade(c, 0.15));
-    core.addColorStop(1, shade(c, -0.35));
-    g.fillStyle = core;
-    g.fillRect(X, Y, S, S);
-    g.strokeStyle = rgba('#ffe066', 0.85);
-    g.lineWidth = Math.max(1, s * 0.035);
-    g.beginPath();
-    g.moveTo(x + s * 0.06, y + s * 0.62);
-    g.lineTo(X + S * 0.1, Y + S * 0.55);
-    g.moveTo(x + s * 0.7, y + s * 0.04);
-    g.lineTo(X + S * 0.7, Y + S * 0.05);
-    g.stroke();
-  } else if (style === 'galaxy') {
-    // Deep space gem: dark face with a coloured nebula and tiny stars
-    bevel(g, x, y, s, b * 0.7, [shade(c, 0.3), shade(c, 0.05), shade(c, -0.4), shade(c, -0.6)]);
-    const bb = b * 0.7;
-    const fx = x + bb, fy = y + bb, fs = s - 2 * bb;
-    g.fillStyle = shade(c, -0.78);
-    g.fillRect(fx, fy, fs, fs);
-    const neb = g.createRadialGradient(fx + fs * 0.35, fy + fs * 0.65, 0, fx + fs * 0.35, fy + fs * 0.65, fs * 0.8);
-    neb.addColorStop(0, rgba(c, 0.95));
-    neb.addColorStop(0.5, rgba(c, 0.35));
-    neb.addColorStop(1, rgba(c, 0));
-    g.fillStyle = neb;
-    g.fillRect(fx, fy, fs, fs);
-    g.fillStyle = '#ffffff';
-    const dots = [[0.7, 0.25, 0.035], [0.25, 0.3, 0.025], [0.8, 0.7, 0.03], [0.55, 0.5, 0.02], [0.35, 0.8, 0.02]];
-    for (const [dx, dy, dr] of dots) {
-      g.beginPath();
-      g.arc(fx + fs * dx, fy + fs * dy, Math.max(0.6, s * dr), 0, Math.PI * 2);
-      g.fill();
-    }
-  } else {
-    // Gold: gem face inside a polished gold frame
-    bevel(g, x, y, s, b, ['#fff0a8', '#f2c94c', '#b8860b', '#8a6205']);
-    const face = g.createLinearGradient(X, Y, X + S, Y + S);
-    face.addColorStop(0, shade(c, 0.3));
-    face.addColorStop(1, shade(c, -0.1));
-    g.fillStyle = face;
-    g.fillRect(X, Y, S, S);
-    poly(g, [[X, Y], [X + S * 0.6, Y], [X, Y + S * 0.6]], 'rgba(255,255,255,0.35)');
-  }
+  bevel(g, x, y, s, b, gemEdges(c));
+  const face = g.createLinearGradient(X, Y, X + S, Y + S);
+  face.addColorStop(0, shade(c, 0.25));
+  face.addColorStop(1, shade(c, -0.08));
+  g.fillStyle = face;
+  g.fillRect(X, Y, S, S);
+  poly(g, [[X, Y], [X + S * 0.6, Y], [X, Y + S * 0.6]], 'rgba(255,255,255,0.4)');
   g.restore();
-
-  if (style === 'gem' || style === 'gold') sparkle(g, x + s * 0.27, y + s * 0.27, s * 0.13);
-  else if (style === 'ice') sparkle(g, x + s * 0.3, y + s * 0.3, s * 0.15, 'rgba(255,255,255,1)');
+  sparkle(g, x + s * 0.27, y + s * 0.27, s * 0.13);
 }
 
 /** Stone block (Adventure obstacle). `cracked` = hit once. */

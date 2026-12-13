@@ -35,7 +35,7 @@ New builds install over the old one and keep your best score.
 - **Classic → choose Easy / Medium / Hard.**
   - Easy: smaller pieces, 2 of 3 pieces always fit, and after 6 seconds without moving a dashed outline hints where a piece fits.
   - Hard: bigger pieces, no help, ×1.5 points. Each difficulty keeps its own best score.
-- **Themes change as you score (test values):** 50 → Ice, 100 → Lava, 150 → Galaxy, 200 → Gold. Each theme has its own blocks, background and blast effect (sparkles, snowflakes, embers, stars, coins). Reached themes unlock in Settings → "Classic starting theme".
+- **Themes change as you score (test values):** 50 → Ice Crystal, 100 → Lava, 150 → Galaxy, 200 → Royal Gold. Every theme keeps the same gem blocks but changes the colours, background (snow, embers, stars, gold sparkles), glowing board frame and blast effect (sparkles, snowflakes, embers, stars, coins). Reached themes unlock in Settings → "Classic starting theme". Adventure worlds use the same 5 looks.
 - **Background reacts:** it glows brighter during combos, the board frame glows at Combo ×3 ("On fire!"), and the screen edges turn red when the board is nearly full.
 - **Adventure:** 5 worlds × 20 levels. Goals: score points, clear lines, collect ★ stars (clear the lines they sit in), break 🪨 stones (need 2 clears). Limited moves; earn 1–3 stars (more moves left = more stars). Finishing a world's last level opens the next world.
 - **Daily Challenge:** one puzzle per day, the same for everyone; a calendar ticks off the days you completed.

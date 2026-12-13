@@ -54,6 +54,7 @@ const TRAY_IN_MS = 260;
 const LIFT_MS = 90;
 const MAX_PARTICLES = 160;
 const STAR_FLY_MS = 650;
+const FRAME_PAD = 40; // room around the board for the frame glow
 const HINT_DELAY_MS = 6000;
 
 const easeOut = (t: number) => 1 - (1 - t) * (1 - t);
@@ -225,9 +226,42 @@ export class GameView {
     s.width = s.height = px;
     const g = s.getContext('2d')!;
     if (kind === 'stone' || kind === 'cracked') drawStone(g, px, kind === 'cracked');
-    else drawBlock(g, px, this.theme.palette[kind], this.theme.id);
+    else drawBlock(g, px, this.theme.palette[kind]);
     this.sprites.set(key, s);
     return s;
+  }
+
+  /** Board background + glowing frame, drawn once per theme/size and reused. */
+  private boardFrame(fire: boolean): HTMLCanvasElement {
+    const key = `frame:${this.theme.id}:${this.cell}:${fire}`;
+    let c = this.sprites.get(key);
+    if (c) return c;
+    const th = this.theme;
+    const inner = this.cell * SIZE;
+    const full = inner + FRAME_PAD * 2;
+    c = document.createElement('canvas');
+    c.width = c.height = Math.round(full * this.dpr);
+    const g = c.getContext('2d')!;
+    g.scale(this.dpr, this.dpr);
+    const o = FRAME_PAD; // board starts here
+    const frameColor = fire ? th.accent : th.frame;
+    if (frameColor) {
+      g.save();
+      g.shadowColor = frameColor;
+      g.shadowBlur = fire ? 26 : 16;
+      g.fillStyle = rgba(frameColor, 0.95);
+      g.beginPath();
+      g.roundRect(o - 9, o - 9, inner + 18, inner + 18, 15);
+      g.fill();
+      if (fire) g.fill();
+      g.restore();
+    }
+    g.fillStyle = th.grid;
+    g.beginPath();
+    g.roundRect(o - 6, o - 6, inner + 12, inner + 12, 12);
+    g.fill();
+    this.sprites.set(key, c);
+    return c;
   }
 
   /** Draws one board cell value at (x, y) with size s. */
@@ -430,21 +464,8 @@ export class GameView {
       ctx.translate(Math.sin(t * 40) * amp, Math.cos(t * 33) * amp);
     }
 
-    // Board frame (glows in the theme color during a big combo)
-    if (this.fire) {
-      ctx.save();
-      ctx.shadowColor = th.accent;
-      ctx.shadowBlur = cell * 0.6;
-      ctx.fillStyle = rgba(th.accent, 0.9);
-      ctx.beginPath();
-      ctx.roundRect(this.gridX - 9, this.gridY - 9, cell * SIZE + 18, cell * SIZE + 18, 15);
-      ctx.fill();
-      ctx.restore();
-    }
-    ctx.fillStyle = th.grid;
-    ctx.beginPath();
-    ctx.roundRect(this.gridX - 6, this.gridY - 6, cell * SIZE + 12, cell * SIZE + 12, 12);
-    ctx.fill();
+    // Board with its glowing theme frame (pre-rendered; brighter during a big combo)
+    ctx.drawImage(this.boardFrame(this.fire), this.gridX - FRAME_PAD, this.gridY - FRAME_PAD, cell * SIZE + FRAME_PAD * 2, cell * SIZE + FRAME_PAD * 2);
 
     // Lines that would clear with the current ghost
     const d = this.drag;

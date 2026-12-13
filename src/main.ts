@@ -7,6 +7,7 @@ import { settings, saveSettings } from './settings';
 import { sfx, unlockAudio, suspendAudio } from './audio';
 import { haptics } from './haptics';
 import { drawBlock } from './blocks';
+import { initBackground, setBackground } from './backgrounds';
 import { THEMES, Theme, milestoneIndex } from './themes';
 import { profile, saveProfile, today, recordPlayToday, currentStreak, unlockTheme, totalLevelStars } from './profile';
 import { award, checkProfileAchievements, ACHIEVEMENTS, Achievement } from './achievements';
@@ -72,7 +73,7 @@ function smallBlockCanvas(theme: Theme, color: number, size: number): HTMLCanvas
   const dpr = Math.min(window.devicePixelRatio || 1, 3);
   const cv = document.createElement('canvas');
   cv.width = cv.height = Math.round(size * dpr);
-  drawBlock(cv.getContext('2d')!, cv.width, theme.palette[color], theme.id);
+  drawBlock(cv.getContext('2d')!, cv.width, theme.palette[color]);
   return cv;
 }
 
@@ -119,8 +120,15 @@ function announce(list: (Achievement | null)[]) {
   for (const a of list) if (a) toast(a.icon, `Trophy: ${a.name}`, a.desc);
 }
 
-function applyTheme(t: Theme) {
+initBackground($('game-screen'));
+
+function themeGradient(t: Theme) {
+  return `radial-gradient(circle at 50% 35%, ${t.bgLight}, ${t.bg})`;
+}
+
+function applyTheme(t: Theme, instant = false) {
   view.setTheme(t);
+  setBackground(t, instant);
   const gs = $('game-screen');
   gs.style.setProperty('--bg', t.bg);
   gs.style.setProperty('--accent', t.accent);
@@ -194,7 +202,7 @@ function startClassic(difficulty: Difficulty, restored?: { game: Game; startThem
   classicMilestone = milestoneIndex(game.score);
   classicBestAtStart = profile.best[difficulty];
   newBestShown = game.score > classicBestAtStart;
-  applyTheme(THEMES[(startIdx + classicMilestone) % THEMES.length]);
+  applyTheme(THEMES[(startIdx + classicMilestone) % THEMES.length], true);
   view.hints = game.rules.hints;
   view.setGame(game);
   $('goal-bar').classList.add('hidden');
@@ -307,7 +315,7 @@ function openMap(world?: number) {
 function renderMap() {
   const t = THEMES[mapWorld];
   const el = screens.map;
-  el.style.setProperty('--map-bg', t.bg);
+  el.style.setProperty('--map-bg', themeGradient(t));
   $('map-world').textContent = WORLDS[mapWorld];
   $('map-world-num').textContent = `World ${mapWorld + 1} of ${WORLDS.length}`;
   let stars = 0;
@@ -383,7 +391,7 @@ function startLevel(level: Level) {
   clearTimeout(overTimer);
   mode = { kind: 'level', level };
   game = new Game('medium', seeded(level.seed), level.board);
-  applyTheme(THEMES[level.world]);
+  applyTheme(THEMES[level.world], true);
   view.hints = false;
   view.setGame(game);
   $('goal-bar').classList.remove('hidden');
@@ -535,7 +543,7 @@ function renderThemePicker() {
     const unlocked = profile.themes.includes(t.id);
     const b = document.createElement('button');
     b.className = `theme-opt ${settings.startTheme === t.id ? 'selected' : ''} ${unlocked ? '' : 'locked'}`;
-    b.style.setProperty('--tbg', t.bg);
+    b.style.setProperty('--tbg', themeGradient(t));
     if (unlocked) b.appendChild(smallBlockCanvas(t, 5, 28));
     else b.insertAdjacentHTML('beforeend', '<span style="font-size:20px">🔒</span>');
     b.insertAdjacentHTML('beforeend', `<span>${t.name}</span>`);
