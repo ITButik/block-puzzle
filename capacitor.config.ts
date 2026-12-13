@@ -1,8 +1,8 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'com.itbutik.blockpuzzle',
-  appName: 'Block Puzzle',
+  appId: 'com.itbutik.gemblockpuzzle',
+  appName: 'Gem Block Puzzle',
   webDir: 'dist',
   backgroundColor: '#1a1f3d',
   android: {

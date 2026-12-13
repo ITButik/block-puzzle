@@ -1,6 +1,7 @@
 /// <reference types="vite/client" />
 import './polyfills';
 import { App } from '@capacitor/app';
+import { Browser } from '@capacitor/browser';
 import { Game, PlaceResult } from './game';
 import { GameView } from './view';
 import { settings, saveSettings } from './settings';
@@ -699,6 +700,11 @@ onTap('btn-continue', async () => {
     refreshContinue();
     if (!rewarded) toast('ℹ️', 'No reward this time', 'Watch the whole ad to continue');
   }
+});
+
+const PRIVACY_URL = 'https://itbutik.github.io/block-puzzle/privacy-policy.html';
+onTap('btn-policy', () => {
+  Browser.open({ url: PRIVACY_URL }).catch(() => window.open(PRIVACY_URL, '_blank'));
 });
 
 onTap('btn-privacy', async () => {

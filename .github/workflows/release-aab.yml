@@ -1,0 +1,105 @@
+name: Build Play Store release (AAB)
+
+# Run by hand: GitHub → Actions → "Build Play Store release (AAB)" → Run workflow.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version name shown to players (e.g. 1.0.0)'
+        required: true
+        default: '1.0.0'
+      allow_test_ads:
+        description: 'Allow Google TEST ads (only for an internal test upload; real players would see "Test Ad")'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write # to create the draft release with the .aab file
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      # Play Store version codes: 1000 + run number, always higher than before.
+      BUILD_NUMBER: ${{ 1000 + github.run_number }}
+      APP_VERSION_NAME: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check the secrets are set
+        env:
+          KEY: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          PASS: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+          ADMOB_APP_ID: ${{ secrets.ADMOB_APP_ID }}
+          ADMOB_BANNER_ID: ${{ secrets.ADMOB_BANNER_ID }}
+          ADMOB_INTERSTITIAL_ID: ${{ secrets.ADMOB_INTERSTITIAL_ID }}
+          ADMOB_REWARDED_ID: ${{ secrets.ADMOB_REWARDED_ID }}
+          ALLOW_TEST_ADS: ${{ inputs.allow_test_ads }}
+        run: |
+          ok=true
+          if [ -z "$KEY" ] || [ -z "$PASS" ]; then
+            echo "::error title=Upload key missing::Add RELEASE_KEYSTORE_BASE64 and RELEASE_KEYSTORE_PASSWORD (see PLAY_STORE_GUIDE.md)."; ok=false
+          fi
+          if [ -z "$ADMOB_APP_ID" ] || [ -z "$ADMOB_BANNER_ID" ] || [ -z "$ADMOB_INTERSTITIAL_ID" ] || [ -z "$ADMOB_REWARDED_ID" ]; then
+            if [ "$ALLOW_TEST_ADS" = "true" ]; then
+              echo "::warning title=Test ads::Real AdMob IDs are not set; this build uses Google TEST ads."
+            else
+              echo "::error title=AdMob IDs missing::Add ADMOB_APP_ID, ADMOB_BANNER_ID, ADMOB_INTERSTITIAL_ID, ADMOB_REWARDED_ID (see PLAY_STORE_GUIDE.md), or tick 'Allow test ads' for an internal test."; ok=false
+            fi
+          fi
+          $ok
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - name: Build the web game (with the real ad unit IDs)
+        env:
+          VITE_ADMOB_BANNER: ${{ secrets.ADMOB_BANNER_ID }}
+          VITE_ADMOB_INTERSTITIAL: ${{ secrets.ADMOB_INTERSTITIAL_ID }}
+          VITE_ADMOB_REWARDED: ${{ secrets.ADMOB_REWARDED_ID }}
+        run: |
+          npm ci
+          npm run build
+          npx cap sync android
+
+      - name: Build and sign the AAB with the upload key
+        working-directory: android
+        env:
+          KEY: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: upload
+          ADMOB_APP_ID: ${{ secrets.ADMOB_APP_ID }}
+        run: |
+          echo "$KEY" | base64 -d > "$RUNNER_TEMP/upload.keystore"
+          export ANDROID_KEYSTORE_PATH="$RUNNER_TEMP/upload.keystore"
+          chmod +x gradlew
+          ./gradlew bundleRelease --no-daemon --stacktrace
+          rm -f "$RUNNER_TEMP/upload.keystore"
+
+      - name: Check the AAB (signature, 16 KB page alignment)
+        run: |
+          AAB=android/app/build/outputs/bundle/release/app-release.aab
+          jarsigner -verify "$AAB" | tail -1
+          unzip -l "$AAB" | grep -c "\.so$" || true
+          OUT="gem-block-puzzle-${APP_VERSION_NAME}.aab"
+          cp "$AAB" "$OUT"
+          echo "AAB=$OUT" >> "$GITHUB_ENV"
+
+      - name: Save as a draft release (only you can see drafts)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "v${APP_VERSION_NAME}-${BUILD_NUMBER}" "$AAB" \
+            --draft \
+            --title "Play Store release ${APP_VERSION_NAME} (code ${BUILD_NUMBER})" \
+            --notes "Upload ${AAB} to Google Play Console. Version ${APP_VERSION_NAME}, version code ${BUILD_NUMBER}, commit ${GITHUB_SHA::7}." \
+            --target "$GITHUB_SHA"

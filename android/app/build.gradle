@@ -10,11 +10,11 @@ android {
     namespace = "com.itbutik.blockpuzzle"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "com.itbutik.blockpuzzle"
+        applicationId "com.itbutik.gemblockpuzzle"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode buildNumber
-        versionName "0.1.${buildNumber}"
+        versionName (System.getenv("APP_VERSION_NAME") ?: "0.1.${buildNumber}")
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         // AdMob app ID: Google's official TEST app ID unless a real one is given by the
         // build (GitHub Secret ADMOB_APP_ID). Never put the real ID in code.
