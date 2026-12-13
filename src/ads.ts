@@ -82,10 +82,20 @@ export function setRewardedListener(fn: () => void) {
   onRewardedAvailability = fn;
 }
 
-function setBannerSpace(px: number) {
-  document.documentElement.style.setProperty('--banner-h', `${px}px`);
-  document.body.classList.toggle('with-banner', px > 0);
+// The banner's space is kept free on Home and end-of-game screens ALL the time (even
+// before an ad arrives, or when offline), so the content never jumps when an ad loads.
+const DEFAULT_BANNER_H = 60; // typical adaptive banner height on phones (dp)
+let reservedH = 0;
+let exactKnown = false;
+function reserveBannerSpace(px: number, exact = false) {
+  // Before the exact size is known, use the default. Afterwards only ever grow.
+  if (exact && !exactKnown) exactKnown = true;
+  else if (px <= reservedH) return;
+  reservedH = Math.ceil(px);
+  document.documentElement.style.setProperty('--banner-h', `${reservedH}px`);
+  document.body.classList.add('with-banner');
 }
+if (native || fake) reserveBannerSpace(DEFAULT_BANNER_H);
 
 // ------------------------------------------------------------------ start-up
 
@@ -113,10 +123,16 @@ export async function initAds() {
     await AdMob.initialize({ maxAdContentRating: MaxAdContentRating.ParentalGuidance });
     ready = true;
 
+    try {
+      // Exact banner height for this phone, known before any ad loads.
+      const size = await AdMob.getAdaptiveBannerSize();
+      if (size.height > 0) reserveBannerSpace(size.height, true);
+    } catch {
+      /* keep the default space */
+    }
     await AdMob.addListener(BannerAdPluginEvents.SizeChanged, (s) => {
-      if (bannerShown) setBannerSpace(s.height);
+      if (s.height > 0) reserveBannerSpace(s.height);
     });
-    await AdMob.addListener(BannerAdPluginEvents.FailedToLoad, () => setBannerSpace(0));
     await AdMob.addListener(InterstitialAdPluginEvents.Dismissed, () => {
       fullscreenOpen = false;
       interstitialLoaded = false;
@@ -185,7 +201,6 @@ export async function showBanner() {
   bannerWanted = true;
   if (fake) {
     bannerShown = true;
-    setBannerSpace(60);
     document.body.classList.add('fake-ads');
     return;
   }
@@ -201,14 +216,12 @@ export async function showBanner() {
     });
   } catch {
     bannerShown = false;
-    setBannerSpace(0);
   }
 }
 
 export async function hideBanner() {
   bannerWanted = false;
   if (fake) document.body.classList.remove('fake-ads');
-  setBannerSpace(0);
   if (!bannerShown) return;
   bannerShown = false;
   if (fake) return;
