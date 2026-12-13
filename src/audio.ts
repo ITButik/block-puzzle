@@ -73,6 +73,32 @@ export const sfx = {
     if (!ready()) return;
     [392, 330, 262, 196].forEach((f, i) => tone(f, i * 0.16, 0.28, 'triangle', 0.25));
   },
+  milestone() {
+    if (!ready()) return;
+    [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => tone(f, i * 0.07, 0.3, 'triangle', 0.22));
+  },
+  star() {
+    if (!ready()) return;
+    tone(1319, 0, 0.12, 'sine', 0.18);
+    tone(1760, 0.06, 0.16, 'sine', 0.14);
+  },
+  win() {
+    if (!ready()) return;
+    [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.12, 0.25, 'triangle', 0.25));
+    tone(1047, 0.5, 0.5, 'triangle', 0.25);
+    tone(1319, 0.5, 0.5, 'sine', 0.15);
+  },
+  fail() {
+    if (!ready()) return;
+    tone(392, 0, 0.25, 'triangle', 0.22, 300);
+    tone(294, 0.22, 0.4, 'triangle', 0.22, 200);
+  },
+  achievement() {
+    if (!ready()) return;
+    tone(880, 0, 0.12, 'sine', 0.15);
+    tone(1175, 0.1, 0.12, 'sine', 0.15);
+    tone(1568, 0.2, 0.25, 'sine', 0.15);
+  },
   click() {
     if (!ready()) return;
     tone(700, 0, 0.04, 'sine', 0.1);

@@ -8,60 +8,145 @@
     <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body>
+    <!-- ===== Game ===== -->
     <div id="game-screen">
+      <div id="mood"></div>
+      <div id="danger"></div>
       <div id="hud">
-        <div class="hud-best"><span class="label">BEST</span><span id="hud-best">0</span></div>
+        <div class="hud-left"><span class="label" id="hud-left-label">BEST</span><span id="hud-left-value">0</span></div>
         <div id="hud-score">0</div>
         <button id="btn-pause" class="icon-btn" aria-label="Pause"><span></span><span></span></button>
+      </div>
+      <div id="goal-bar" class="hidden">
+        <div class="goal-text"><span id="goal-icon">★</span> <span id="goal-label">Collect stars</span></div>
+        <div class="goal-track"><div id="goal-fill"></div></div>
+        <div id="goal-count">0/5</div>
       </div>
       <canvas id="board"></canvas>
     </div>
 
+    <!-- ===== Home ===== -->
     <div id="screen-home" class="overlay home">
-      <button id="btn-settings" class="icon-btn corner" aria-label="Settings">
+      <button id="btn-settings" class="icon-btn corner right" aria-label="Settings">
         <svg viewBox="0 0 24 24" width="26" height="26" fill="#fff"><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.4 7.4 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7.4 7.4 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg>
       </button>
+      <button id="btn-trophies" class="icon-btn corner left" aria-label="Trophies">🏆</button>
       <div class="logo">
         <canvas id="logo-blocks" class="logo-blocks"></canvas>
         <h1>Block Puzzle</h1>
       </div>
-      <div class="best-line">Best score <b id="home-best">0</b></div>
+      <div id="streak-chip" class="chip hidden">🔥 <b id="streak-count">0</b>-day streak</div>
       <button id="btn-resume-saved" class="btn primary hidden">Continue game</button>
-      <button id="btn-play" class="btn primary">Play</button>
+      <button id="btn-classic" class="btn primary big-btn"><span>Classic</span><small id="classic-sub">Best 0</small></button>
+      <button id="btn-adventure" class="btn adventure big-btn"><span>Adventure</span><small id="adventure-sub">★ 0 / 300</small></button>
+      <button id="btn-daily" class="btn daily big-btn"><span>Daily Challenge</span><small id="daily-sub">New puzzle today!</small></button>
       <div id="version" class="version"></div>
     </div>
 
+    <!-- ===== Classic: choose difficulty ===== -->
+    <div id="screen-difficulty" class="overlay dim hidden">
+      <div class="panel">
+        <h2>Classic</h2>
+        <div class="sub">Choose your difficulty</div>
+        <button class="btn diff easy" data-diff="easy"><span>Easy</span><small>Smaller pieces · hints · Best <b data-best="easy">0</b></small></button>
+        <button class="btn diff medium" data-diff="medium"><span>Medium</span><small>Balanced · Best <b data-best="medium">0</b></small></button>
+        <button class="btn diff hard" data-diff="hard"><span>Hard</span><small>Big pieces · ×1.5 points · Best <b data-best="hard">0</b></small></button>
+        <button id="btn-diff-back" class="btn">Back</button>
+      </div>
+    </div>
+
+    <!-- ===== Adventure map ===== -->
+    <div id="screen-map" class="overlay map hidden">
+      <div class="map-head">
+        <button id="btn-map-home" class="icon-btn" aria-label="Home">⌂</button>
+        <div class="map-title"><div id="map-world">Gem World</div><small id="map-stars">★ 0 / 60</small></div>
+        <span class="icon-btn ghost"></span>
+      </div>
+      <div class="map-nav">
+        <button id="btn-world-prev" class="icon-btn" aria-label="Previous world">◀</button>
+        <div id="map-world-num">World 1 of 5</div>
+        <button id="btn-world-next" class="icon-btn" aria-label="Next world">▶</button>
+      </div>
+      <div id="map-grid" class="map-grid"></div>
+      <div id="map-locked" class="map-locked hidden">🔒 Finish the last level of the previous world to unlock</div>
+    </div>
+
+    <!-- ===== Level / Daily intro ===== -->
+    <div id="screen-intro" class="overlay dim hidden">
+      <div class="panel">
+        <h2 id="intro-title">Level 1</h2>
+        <div id="intro-world" class="sub">Gem World</div>
+        <div class="goal-card"><div id="intro-icon" class="goal-icon">★</div><div><div id="intro-goal">Collect 5 stars</div><small id="intro-moves">in 20 moves</small></div></div>
+        <div id="intro-best" class="stars-row"></div>
+        <div id="daily-calendar" class="calendar hidden"></div>
+        <div id="intro-note" class="sub hidden"></div>
+        <button id="btn-intro-start" class="btn primary">Start</button>
+        <button id="btn-intro-back" class="btn">Back</button>
+      </div>
+    </div>
+
+    <!-- ===== Pause ===== -->
     <div id="screen-pause" class="overlay dim hidden">
       <div class="panel">
         <h2>Paused</h2>
         <button id="btn-resume" class="btn primary">Resume</button>
         <button id="btn-restart" class="btn">Restart</button>
         <button id="btn-pause-settings" class="btn">Settings</button>
-        <button id="btn-home" class="btn">Home</button>
+        <button id="btn-home" class="btn">Quit</button>
       </div>
     </div>
 
+    <!-- ===== Classic: game over ===== -->
     <div id="screen-over" class="overlay dim hidden">
       <div class="panel">
         <h2>No more moves</h2>
         <div class="label">SCORE</div>
         <div id="over-score" class="big-score">0</div>
         <div id="over-new-best" class="new-best hidden">New best score!</div>
-        <div class="best-line">Best <b id="over-best">0</b></div>
+        <div class="best-line"><span id="over-diff">Medium</span> best <b id="over-best">0</b></div>
         <button id="btn-again" class="btn primary">Play again</button>
         <button id="btn-over-home" class="btn">Home</button>
       </div>
     </div>
 
+    <!-- ===== Level result ===== -->
+    <div id="screen-result" class="overlay dim hidden">
+      <div class="panel">
+        <h2 id="result-title">Level complete!</h2>
+        <div id="result-stars" class="stars-row big"></div>
+        <div id="result-text" class="sub"></div>
+        <button id="btn-result-next" class="btn primary">Next level</button>
+        <button id="btn-result-retry" class="btn">Retry</button>
+        <button id="btn-result-map" class="btn">Map</button>
+      </div>
+    </div>
+
+    <!-- ===== Trophies & stats ===== -->
+    <div id="screen-trophies" class="overlay dim hidden">
+      <div class="panel tall">
+        <h2>Trophies</h2>
+        <div id="stats-grid" class="stats-grid"></div>
+        <div id="ach-count" class="sub"></div>
+        <div id="ach-list" class="ach-list"></div>
+        <button id="btn-trophies-close" class="btn primary">Done</button>
+      </div>
+    </div>
+
+    <!-- ===== Settings ===== -->
     <div id="screen-settings" class="overlay dim hidden">
       <div class="panel">
         <h2>Settings</h2>
         <label class="toggle-row"><span>Sound</span><input type="checkbox" id="set-sound" /><i class="switch"></i></label>
         <label class="toggle-row"><span>Vibration</span><input type="checkbox" id="set-vibration" /><i class="switch"></i></label>
+        <div class="setting-title">Classic starting theme</div>
+        <div id="theme-picker" class="theme-picker"></div>
+        <div class="settings-note">Reach new themes in Classic or Adventure to unlock them.</div>
         <div class="settings-note">Privacy policy: coming before the Play Store release.</div>
         <button id="btn-settings-close" class="btn primary">Done</button>
       </div>
     </div>
+
+    <div id="toast" class="toast hidden"></div>
 
     <script type="module" src="/src/main.ts"></script>
   </body>

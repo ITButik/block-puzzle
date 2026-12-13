@@ -12,6 +12,9 @@ html, body {
 .hidden { display: none !important; }
 
 #game-screen {
+  --bg: #1a1f3d;
+  background-color: var(--bg);
+  transition: background-color 0.9s ease;
   position: fixed;
   inset: 0;
   display: flex;
@@ -27,9 +30,10 @@ html, body {
   align-items: center;
   padding: 0 16px;
 }
-.hud-best { display: flex; flex-direction: column; font-weight: 700; color: #ffd43b; font-size: 18px; }
-.hud-best .label { font-size: 11px; letter-spacing: 1px; color: #aab3e6; }
-#hud-score { font-size: 40px; font-weight: 800; text-align: center; }
+.hud-left { display: flex; flex-direction: column; font-weight: 800; color: #ffd43b; font-size: 20px; }
+.hud-left .label { font-size: 11px; letter-spacing: 1px; color: #aab3e6; font-weight: 700; }
+#hud-score { font-size: 54px; font-weight: 900; text-align: center; text-shadow: 0 3px 0 rgba(0,0,0,0.25); }
+#hud, #goal-bar, #board { position: relative; z-index: 1; }
 #board { flex: 1; width: 100%; min-height: 0; display: block; touch-action: none; }
 
 .icon-btn {
@@ -106,3 +110,114 @@ h2 { font-size: 26px; font-weight: 800; margin-bottom: 4px; }
 .toggle-row input:checked + .switch { background: #38c172; }
 .toggle-row input:checked + .switch::after { transform: translateX(24px); }
 .settings-note { color: #8e97cc; font-size: 14px; text-align: center; margin: 8px 0; }
+
+/* ---- Mood: background reacts to combos and danger ---- */
+#mood, #danger { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.8s ease; }
+#mood { background: radial-gradient(circle at 50% 45%, var(--accent, #ffd43b) 0%, transparent 70%); }
+#danger { box-shadow: inset 0 0 70px 10px rgba(255, 40, 60, 0.55); }
+
+/* ---- Goal bar (Adventure / Daily) ---- */
+#goal-bar {
+  flex: none; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px;
+  margin: 0 16px; padding: 8px 12px; border-radius: 14px; background: rgba(0,0,0,0.25);
+  font-weight: 800; font-size: 15px;
+}
+.goal-track { height: 10px; border-radius: 5px; background: rgba(255,255,255,0.15); overflow: hidden; }
+#goal-fill { height: 100%; width: 0; background: linear-gradient(90deg, #ffd43b, #ff8a2a); border-radius: 5px; transition: width 0.4s ease; }
+#goal-icon { color: #ffd43b; }
+#goal-count { min-width: 44px; text-align: right; }
+#goal-bar.done #goal-fill { background: linear-gradient(90deg, #38c172, #7ee8a2); }
+
+/* ---- Home ---- */
+.overlay.home { gap: 12px; }
+.icon-btn.corner.left { left: 16px; right: auto; font-size: 24px; }
+.icon-btn.corner.right { right: 16px; }
+.icon-btn.corner { position: absolute; top: calc(14px + env(safe-area-inset-top)); }
+.big-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.1; min-height: 66px; }
+.big-btn small, .btn.diff small { font-size: 13px; font-weight: 700; opacity: 0.85; margin-top: 3px; }
+.btn.adventure { background: #7b4dff; }
+.btn.daily { background: #ff8a2a; }
+.chip { background: rgba(255,138,42,0.18); color: #ffb36b; padding: 6px 14px; border-radius: 20px; font-weight: 700; }
+.logo { margin-bottom: 8px; }
+
+/* ---- Difficulty ---- */
+.sub { color: #aab3e6; font-size: 15px; text-align: center; }
+.btn.diff { display: flex; flex-direction: column; align-items: center; min-height: 64px; }
+.btn.diff.easy { background: #38c172; }
+.btn.diff.medium { background: #2f8fff; }
+.btn.diff.hard { background: #e0435a; }
+
+/* ---- Adventure map ---- */
+.overlay.map { justify-content: flex-start; padding-top: calc(14px + env(safe-area-inset-top)); background: var(--map-bg, #1a1f3d); transition: background 0.5s; }
+.map-head .icon-btn { color: #fff; font-size: 26px; }
+.map-head { width: 100%; display: flex; align-items: center; justify-content: space-between; }
+.icon-btn.ghost { visibility: hidden; }
+.map-title { text-align: center; }
+#map-world { font-size: 26px; font-weight: 900; }
+#map-stars { color: #ffd43b; font-weight: 800; font-size: 15px; }
+.map-nav { display: flex; align-items: center; gap: 16px; color: #aab3e6; font-weight: 700; }
+.map-nav .icon-btn { width: 44px; height: 44px; color: #fff; font-size: 18px; }
+.map-nav .icon-btn:disabled { opacity: 0.3; }
+.map-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; width: min(360px, 100%); margin-top: 8px; }
+.lvl {
+  aspect-ratio: 1; border: none; border-radius: 16px; color: #fff; font-size: 22px; font-weight: 900;
+  background: var(--lvl, #3a4380); box-shadow: inset 0 -5px 0 rgba(0,0,0,0.25);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+}
+.lvl small { font-size: 11px; letter-spacing: 1px; color: #ffd43b; }
+.lvl small i { font-style: normal; color: rgba(255,255,255,0.25); }
+.lvl.locked { opacity: 0.35; font-size: 18px; }
+.lvl.current { outline: 3px solid #fff; animation: pulse 1.2s ease-in-out infinite; }
+.lvl:active { transform: translateY(2px); }
+.map-locked { color: #aab3e6; text-align: center; font-weight: 700; margin-top: 12px; }
+
+/* ---- Intro / result ---- */
+.goal-card { display: flex; align-items: center; gap: 14px; background: rgba(0,0,0,0.25); border-radius: 16px; padding: 14px 18px; width: 100%; font-size: 20px; font-weight: 800; }
+.goal-card small { color: #aab3e6; font-size: 15px; }
+.goal-icon { font-size: 32px; width: 44px; text-align: center; }
+.stars-row { font-size: 26px; letter-spacing: 4px; color: rgba(255,255,255,0.2); min-height: 10px; }
+.stars-row b { color: #ffd43b; font-weight: 400; display: inline-block; }
+.stars-row.big { font-size: 52px; }
+.stars-row.big b { animation: star-pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+.stars-row.big b:nth-child(2) { animation-delay: 0.25s; }
+.stars-row.big b:nth-child(3) { animation-delay: 0.5s; }
+@keyframes star-pop { from { transform: scale(0) rotate(-90deg); } to { transform: scale(1) rotate(0); } }
+.calendar { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; width: 100%; font-size: 12px; text-align: center; }
+.calendar .h { color: #8e97cc; font-weight: 700; }
+.calendar .d { padding: 5px 0; border-radius: 8px; background: rgba(255,255,255,0.06); color: #aab3e6; }
+.calendar .d.done { background: #38c172; color: #fff; font-weight: 800; }
+.calendar .d.today { outline: 2px solid #ffd43b; }
+
+/* ---- Trophies ---- */
+.panel.tall { max-height: calc(100vh - 40px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); overflow: hidden; }
+.panel.tall .ach-list { flex: 1; min-height: 0; overflow-y: auto; }
+.panel.tall .btn { flex: none; }
+.stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
+.stat { background: rgba(0,0,0,0.25); border-radius: 12px; padding: 8px; text-align: center; }
+.stat b { display: block; font-size: 18px; color: #ffd43b; }
+.stat span { font-size: 12px; color: #aab3e6; }
+.ach-list { display: flex; flex-direction: column; gap: 6px; width: 100%; }
+.ach { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 12px; background: rgba(255,255,255,0.06); }
+.ach .i { font-size: 24px; width: 32px; text-align: center; }
+.ach b { display: block; font-size: 15px; }
+.ach span { font-size: 12px; color: #aab3e6; }
+.ach.locked { opacity: 0.4; filter: grayscale(1); }
+
+/* ---- Settings: theme picker ---- */
+.setting-title { align-self: flex-start; font-weight: 800; margin-top: 6px; }
+.theme-picker { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; width: 100%; }
+.theme-opt { border: 2px solid transparent; border-radius: 12px; padding: 6px 2px; background: var(--tbg); color: #fff; font-size: 11px; font-weight: 800; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.theme-opt canvas { width: 28px; height: 28px; }
+.theme-opt.selected { border-color: #ffd43b; }
+.theme-opt.locked { opacity: 0.35; }
+
+/* ---- Toast (achievements, streak) ---- */
+.toast {
+  position: fixed; left: 50%; top: calc(16px + env(safe-area-inset-top)); transform: translateX(-50%);
+  z-index: 50; background: #2b3470; border: 2px solid #ffd43b; border-radius: 16px; padding: 10px 16px;
+  font-weight: 800; display: flex; align-items: center; gap: 10px; box-shadow: 0 8px 30px rgba(0,0,0,0.5);
+  width: min(340px, 92vw); animation: toast-in 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.toast .i { font-size: 28px; }
+.toast small { display: block; color: #aab3e6; font-weight: 600; }
+@keyframes toast-in { from { transform: translate(-50%, -120%); } to { transform: translate(-50%, 0); } }

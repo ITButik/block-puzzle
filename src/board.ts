@@ -2,12 +2,28 @@ import type { Shape } from './pieces';
 
 export const SIZE = 8;
 
-/** 0 = empty, otherwise (color index + 1). */
+/**
+ * Cell values:
+ *   0          empty
+ *   1..8       gem block of color (v - 1)
+ *   STONE      stone block (needs 2 clears)
+ *   CRACKED    stone hit once (1 more clear breaks it)
+ *   STAR+k     gem block of color k holding a star (Adventure goal)
+ */
+export const STONE = 20;
+export const CRACKED = 21;
+export const STAR = 30;
+
 export type Board = Uint8Array;
 
 export function newBoard(): Board {
   return new Uint8Array(SIZE * SIZE);
 }
+
+export const isStar = (v: number) => v >= STAR;
+export const isStone = (v: number) => v === STONE || v === CRACKED;
+/** Gem color index of a cell, or -1 for stones/empty. */
+export const colorOf = (v: number) => (v >= 1 && v <= 8 ? v - 1 : v >= STAR ? v - STAR : -1);
 
 export function canPlace(board: Board, shape: Shape, row: number, col: number): boolean {
   for (const [r, c] of shape.cells) {
@@ -51,4 +67,10 @@ export function fullLines(board: Board, shape: Shape | null, row = 0, col = 0): 
     if (full) cols.push(c);
   }
   return { rows, cols };
+}
+
+export function filledCount(board: Board): number {
+  let n = 0;
+  for (let i = 0; i < board.length; i++) if (board[i]) n++;
+  return n;
 }

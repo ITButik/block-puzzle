@@ -30,6 +30,17 @@ New builds install over the old one and keep your best score.
 - **Settings:** the gear button (top right of Home, or "Settings" in the Pause menu). Turn Sound and Vibration on/off. Your choice is remembered.
 - The score counts up on the Game over screen. "New best score!" pulses when you beat your record.
 
+### What to try (Phase 2b: more fun)
+- **Home screen:** Classic, Adventure, Daily Challenge, plus Trophies (top left) and Settings (top right). A 🔥 streak badge shows how many days in a row you've played.
+- **Classic → choose Easy / Medium / Hard.**
+  - Easy: smaller pieces, 2 of 3 pieces always fit, and after 6 seconds without moving a dashed outline hints where a piece fits.
+  - Hard: bigger pieces, no help, ×1.5 points. Each difficulty keeps its own best score.
+- **Themes change as you score (test values):** 50 → Ice, 100 → Lava, 150 → Galaxy, 200 → Gold. Each theme has its own blocks, background and blast effect (sparkles, snowflakes, embers, stars, coins). Reached themes unlock in Settings → "Classic starting theme".
+- **Background reacts:** it glows brighter during combos, the board frame glows at Combo ×3 ("On fire!"), and the screen edges turn red when the board is nearly full.
+- **Adventure:** 5 worlds × 20 levels. Goals: score points, clear lines, collect ★ stars (clear the lines they sit in), break 🪨 stones (need 2 clears). Limited moves; earn 1–3 stars (more moves left = more stars). Finishing a world's last level opens the next world.
+- **Daily Challenge:** one puzzle per day, the same for everyone; a calendar ticks off the days you completed.
+- **Trophies:** 24 badges and your stats. A pop-up appears when you earn one.
+
 ## One-time setup: test signing key (GitHub Secrets)
 
 The builds are signed with one fixed test key so each new APK installs over the old one. The key is stored as two GitHub Secrets:

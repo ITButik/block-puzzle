@@ -71,14 +71,41 @@ export function shapeById(id: string): Shape | undefined {
   return SHAPE_BY_ID.get(id);
 }
 
-const TOTAL_WEIGHT = SHAPES.reduce((a, sh) => a + sh.weight, 0);
+export type Difficulty = 'easy' | 'medium' | 'hard';
+
+/** Piece size groups, used to tune the mix per difficulty. */
+function sizeGroup(id: string): 'small' | 'mid' | 'big' {
+  // Rotated shapes have ids like "l30", "l31" (base name + rotation number).
+  const base = ['dot', 'o2', 'o3'].includes(id) ? id : id.slice(0, -1);
+  if (['dot', 'i2', 'i3', 'o2', 'l3'].includes(base)) return 'small';
+  if (['i5', 'o3', 'l5', 's4', 'z4'].includes(base)) return 'big';
+  return 'mid';
+}
+
+/** How much more/less often each size group appears. Shown honestly to the player as the chosen difficulty. */
+const DIFFICULTY_MULT: Record<Difficulty, Record<'small' | 'mid' | 'big', number>> = {
+  easy: { small: 1.6, mid: 1, big: 0.4 },
+  medium: { small: 1, mid: 1, big: 1 },
+  hard: { small: 0.6, mid: 1.1, big: 1.8 },
+};
+
+const TABLES: Record<Difficulty, { shape: Shape; w: number }[]> = {} as never;
+for (const d of ['easy', 'medium', 'hard'] as Difficulty[]) {
+  TABLES[d] = SHAPES.map((shape) => ({ shape, w: shape.weight * DIFFICULTY_MULT[d][sizeGroup(shape.id)] }));
+}
+const TOTALS: Record<Difficulty, number> = {
+  easy: TABLES.easy.reduce((a, e) => a + e.w, 0),
+  medium: TABLES.medium.reduce((a, e) => a + e.w, 0),
+  hard: TABLES.hard.reduce((a, e) => a + e.w, 0),
+};
 
 /** Honest weighted random pick. */
-export function randomShape(): Shape {
-  let r = Math.random() * TOTAL_WEIGHT;
-  for (const sh of SHAPES) {
-    r -= sh.weight;
-    if (r <= 0) return sh;
+export function randomShape(rng: () => number = Math.random, difficulty: Difficulty = 'medium'): Shape {
+  const table = TABLES[difficulty];
+  let r = rng() * TOTALS[difficulty];
+  for (const e of table) {
+    r -= e.w;
+    if (r <= 0) return e.shape;
   }
-  return SHAPES[SHAPES.length - 1];
+  return table[table.length - 1].shape;
 }
