@@ -21,11 +21,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
-      # Play Store version codes: 1000 + run number, always higher than before.
-      BUILD_NUMBER: ${{ 1000 + github.run_number }}
       APP_VERSION_NAME: ${{ inputs.version }}
     steps:
       - uses: actions/checkout@v4
+
+      - name: Version code
+        # Play Store version codes: 1000 + run number, always higher than before.
+        run: echo "BUILD_NUMBER=$((1000 + GITHUB_RUN_NUMBER))" >> "$GITHUB_ENV"
 
       - name: Check the secrets are set
         env:
