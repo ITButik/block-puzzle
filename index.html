@@ -18,6 +18,9 @@
     </div>
 
     <div id="screen-home" class="overlay home">
+      <button id="btn-settings" class="icon-btn corner" aria-label="Settings">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="#fff"><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.4 7.4 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7.4 7.4 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg>
+      </button>
       <div class="logo">
         <div class="logo-blocks"><i style="background:#ff6b6b"></i><i style="background:#ffd43b"></i><i style="background:#4dabf7"></i><i style="background:#69db7c"></i></div>
         <h1>Block Puzzle</h1>
@@ -33,6 +36,7 @@
         <h2>Paused</h2>
         <button id="btn-resume" class="btn primary">Resume</button>
         <button id="btn-restart" class="btn">Restart</button>
+        <button id="btn-pause-settings" class="btn">Settings</button>
         <button id="btn-home" class="btn">Home</button>
       </div>
     </div>
@@ -46,6 +50,16 @@
         <div class="best-line">Best <b id="over-best">0</b></div>
         <button id="btn-again" class="btn primary">Play again</button>
         <button id="btn-over-home" class="btn">Home</button>
+      </div>
+    </div>
+
+    <div id="screen-settings" class="overlay dim hidden">
+      <div class="panel">
+        <h2>Settings</h2>
+        <label class="toggle-row"><span>Sound</span><input type="checkbox" id="set-sound" /><i class="switch"></i></label>
+        <label class="toggle-row"><span>Vibration</span><input type="checkbox" id="set-vibration" /><i class="switch"></i></label>
+        <div class="settings-note">Privacy policy: coming before the Play Store release.</div>
+        <button id="btn-settings-close" class="btn primary">Done</button>
       </div>
     </div>
 

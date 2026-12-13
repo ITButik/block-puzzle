@@ -22,6 +22,14 @@ New builds install over the old one and keep your best score.
 - When no piece fits, the game ends and shows your score and best score.
 - Pause button (top right) and the phone's Back button pause the game. If you leave the app mid-game, **Continue game** on Home brings it back.
 
+### What to try (Phase 2: polish)
+- **Sounds:** a soft click when you pick up and place a piece, a rising chime when lines clear, an extra sound for combos, and a short tune at game over.
+- **Vibration:** a light buzz when placing, a stronger one when clearing lines, and a buzz at game over.
+- **Animations:** blocks "pop" when placed, cleared lines flash and burst into small pieces, the board shakes a little when you clear 3 or more lines, and new pieces pop into the tray. A piece you drop in the wrong place flies back to the tray.
+- **Praise text:** "Great!", "Excellent!", "Amazing!" and "Unbelievable!" for big clears and combos.
+- **Settings:** the gear button (top right of Home, or "Settings" in the Pause menu). Turn Sound and Vibration on/off. Your choice is remembered.
+- The score counts up on the Game over screen. "New best score!" pulses when you beat your record.
+
 ## One-time setup: test signing key (GitHub Secrets)
 
 The builds are signed with one fixed test key so each new APK installs over the old one. The key is stored as two GitHub Secrets:
