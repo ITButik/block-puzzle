@@ -1,1 +1,40 @@
-# block-puzzle
+# Block Puzzle
+
+A simple block puzzle game for Android. Drag pieces onto an 8×8 grid and fill whole rows or columns to clear them.
+
+## How to test (on your Android phone)
+
+1. On your phone, open this page in the browser:
+   **https://github.com/ITButik/block-puzzle/releases/tag/test-latest**
+2. Under **Assets**, tap **block-puzzle-test.apk**. It downloads.
+3. Open the downloaded file (from the browser's download bar or your Files app) and tap **Install**.
+   - The first time, Android says installing apps from this source is blocked. Tap **Settings**, turn on **Allow from this source** (also called "Install unknown apps"), go back and tap **Install** again.
+   - If Google Play Protect warns you, tap **More details → Install anyway**. This is normal for test apps that aren't on the Play Store yet.
+4. Open **Block Puzzle**. The small text at the bottom of the Home screen (e.g. "Build 7 · 2026-12-13") shows which build you have. It should match the build number on the release page.
+
+New builds install over the old one and keep your best score.
+
+### What to try (Phase 1)
+- Tap **Play**. Drag a piece from the bottom tray onto the grid. The piece floats above your finger and a faded "ghost" shows where it will land.
+- Fill a full row or column: it clears. Rows/columns that are about to clear light up while you drag.
+- Score: +1 per block placed, bonus for lines (more lines at once = bigger bonus), and "Combo" if you keep clearing lines.
+- When all 3 pieces are used, 3 new ones appear. Pieces that can't fit anywhere look faded.
+- When no piece fits, the game ends and shows your score and best score.
+- Pause button (top right) and the phone's Back button pause the game. If you leave the app mid-game, **Continue game** on Home brings it back.
+
+## One-time setup: test signing key (GitHub Secrets)
+
+The builds are signed with one fixed test key so each new APK installs over the old one. The key is stored as two GitHub Secrets:
+
+| Secret name | What it is |
+|---|---|
+| `TEST_KEYSTORE_BASE64` | The test key file, as text |
+| `TEST_KEYSTORE_PASSWORD` | Its password |
+
+To add a secret: repository **Settings → Secrets and variables → Actions → New repository secret**, type the name, paste the value, tap **Add secret**.
+Then re-run the build: **Actions → Build test APK → Run workflow**.
+
+## How builds work (for reference)
+- Every push to `main` (and to Claude's working branches) runs `.github/workflows/test-apk.yml` in GitHub Actions.
+- It builds the game (TypeScript + Vite), wraps it with Capacitor into an Android app (target API 36), signs it with the test key and publishes it as the pre-release **"Latest test build"** (tag `test-latest`, replaced each time).
+- If the secrets are missing, the build still checks that the code compiles, but nothing is published.

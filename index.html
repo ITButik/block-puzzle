@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+    <meta name="theme-color" content="#1a1f3d" />
+    <title>Block Puzzle</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <div id="game-screen">
+      <div id="hud">
+        <div class="hud-best"><span class="label">BEST</span><span id="hud-best">0</span></div>
+        <div id="hud-score">0</div>
+        <button id="btn-pause" class="icon-btn" aria-label="Pause"><span></span><span></span></button>
+      </div>
+      <canvas id="board"></canvas>
+    </div>
+
+    <div id="screen-home" class="overlay home">
+      <div class="logo">
+        <div class="logo-blocks"><i style="background:#ff6b6b"></i><i style="background:#ffd43b"></i><i style="background:#4dabf7"></i><i style="background:#69db7c"></i></div>
+        <h1>Block Puzzle</h1>
+      </div>
+      <div class="best-line">Best score <b id="home-best">0</b></div>
+      <button id="btn-resume-saved" class="btn primary hidden">Continue game</button>
+      <button id="btn-play" class="btn primary">Play</button>
+      <div id="version" class="version"></div>
+    </div>
+
+    <div id="screen-pause" class="overlay dim hidden">
+      <div class="panel">
+        <h2>Paused</h2>
+        <button id="btn-resume" class="btn primary">Resume</button>
+        <button id="btn-restart" class="btn">Restart</button>
+        <button id="btn-home" class="btn">Home</button>
+      </div>
+    </div>
+
+    <div id="screen-over" class="overlay dim hidden">
+      <div class="panel">
+        <h2>No more moves</h2>
+        <div class="label">SCORE</div>
+        <div id="over-score" class="big-score">0</div>
+        <div id="over-new-best" class="new-best hidden">New best score!</div>
+        <div class="best-line">Best <b id="over-best">0</b></div>
+        <button id="btn-again" class="btn primary">Play again</button>
+        <button id="btn-over-home" class="btn">Home</button>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

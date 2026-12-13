@@ -1,0 +1,97 @@
+name: Build test APK
+
+on:
+  push:
+    branches: [main, 'claude/**']
+  workflow_dispatch:
+
+# Only one build at a time; a newer push cancels an older running build.
+concurrency:
+  group: test-apk
+  cancel-in-progress: true
+
+permissions:
+  contents: write # needed to publish the "Latest test build" pre-release
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      BUILD_NUMBER: ${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - name: Build the web game
+        run: |
+          export BUILD_DATE=$(date -u +%Y-%m-%d)
+          npm ci
+          npm run build
+          npx cap sync android
+
+      - name: Restore the fixed test signing key from GitHub Secrets
+        id: key
+        env:
+          KEYSTORE_B64: ${{ secrets.TEST_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ]; then
+            echo "::warning title=Test key missing::Secret TEST_KEYSTORE_BASE64 is not set. The APK is built to check the code, but it is NOT published. Add the secrets (see README) and run again."
+            echo "have_key=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/test.keystore"
+            echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/test.keystore" >> "$GITHUB_ENV"
+            echo "have_key=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build the Android APK
+        working-directory: android
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.TEST_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: test
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon --stacktrace
+
+      - name: Check the APK (signature, 16 KB page alignment)
+        if: steps.key.outputs.have_key == 'true'
+        run: |
+          APK=android/app/build/outputs/apk/release/app-release.apk
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$BT/apksigner" verify --print-certs "$APK"
+          "$BT/zipalign" -c -P 16 -v 4 "$APK" > /dev/null && echo "16 KB alignment OK"
+          cp "$APK" block-puzzle-test.apk
+
+      - name: Publish as "Latest test build" pre-release
+        if: steps.key.outputs.have_key == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete test-latest --cleanup-tag --yes || true
+          git push origin :refs/tags/test-latest || true
+          NOTES="Build ${BUILD_NUMBER} ($(date -u '+%Y-%m-%d %H:%M') UTC) from branch ${GITHUB_REF_NAME}, commit ${GITHUB_SHA::7}.
+
+          On your phone: tap block-puzzle-test.apk below to download, then open it to install."
+          gh release create test-latest block-puzzle-test.apk \
+            --prerelease \
+            --title "Latest test build" \
+            --notes "$NOTES" \
+            --target "$GITHUB_SHA"
+
+      - name: Keep a copy for 3 days
+        if: steps.key.outputs.have_key == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: block-puzzle-test-${{ github.run_number }}
+          path: block-puzzle-test.apk
+          retention-days: 3
