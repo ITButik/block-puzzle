@@ -16,6 +16,9 @@ android {
         versionCode buildNumber
         versionName "0.1.${buildNumber}"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        // AdMob app ID: Google's official TEST app ID unless a real one is given by the
+        // build (GitHub Secret ADMOB_APP_ID). Never put the real ID in code.
+        manifestPlaceholders = [admobAppId: (System.getenv("ADMOB_APP_ID") ?: "ca-app-pub-3940256099942544~3347511713")]
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
              // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61

@@ -142,6 +142,13 @@ export class GameView {
     this.touch();
   }
 
+  /** Plays the "new pieces pop in" animation (used after Continue). */
+  popTray() {
+    this.trayIn = performance.now();
+    this.dirty = true;
+    this.touch();
+  }
+
   setTheme(t: Theme) {
     if (t === this.theme) return;
     this.theme = t;

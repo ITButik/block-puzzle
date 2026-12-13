@@ -15,6 +15,7 @@ import { Level, getLevel, getDaily, goalText, goalProgress, starsForWin, WORLDS,
 import { seeded } from './rng';
 import type { Difficulty } from './pieces';
 import { filledCount } from './board';
+import * as ads from './ads';
 
 declare const __APP_VERSION__: string;
 
@@ -53,6 +54,8 @@ let classicBestAtStart = 0;
 let newBestShown = false;
 let mapWorld = 0;
 let introLevel: Level | null = null;
+let continued = false; // "Continue" (rewarded ad) already used in this Classic game
+let statsFor: { game: Game; lines: number; moves: number } | null = null;
 
 $('version').textContent = __APP_VERSION__;
 
@@ -67,6 +70,10 @@ function show(name: ScreenName, underlay: ScreenName | null = null) {
   if (name !== 'game') view.cancelDrag();
   view.invalidate();
   if (name === 'home') refreshHome();
+  // Banner ads: only on Home and end-of-game screens, never during play.
+  if (name === 'home' || name === 'over' || name === 'result') ads.showBanner();
+  else ads.hideBanner();
+  if (name === 'over') refreshContinue();
 }
 
 function smallBlockCanvas(theme: Theme, color: number, size: number): HTMLCanvasElement {
@@ -187,11 +194,11 @@ const GOAL_LABELS: Record<GoalType, string> = { score: 'Score', lines: 'Lines', 
 
 function saveClassic() {
   if (game && mode.kind === 'classic' && !game.over) {
-    localStorage.setItem(SAVE_KEY, game.serialize({ startTheme: classicStartTheme }));
+    localStorage.setItem(SAVE_KEY, game.serialize({ startTheme: classicStartTheme, continued }));
   }
 }
 
-function startClassic(difficulty: Difficulty, restored?: { game: Game; startTheme: number }) {
+function startClassic(difficulty: Difficulty, restored?: { game: Game; startTheme: number; continued?: boolean }) {
   clearTimeout(overTimer);
   mode = { kind: 'classic', difficulty };
   settings.difficulty = difficulty;
@@ -199,6 +206,7 @@ function startClassic(difficulty: Difficulty, restored?: { game: Game; startThem
   game = restored?.game ?? new Game(difficulty);
   const startIdx = restored ? restored.startTheme : Math.max(0, THEMES.findIndex((t) => t.id === settings.startTheme));
   classicStartTheme = startIdx;
+  continued = !!restored?.continued;
   classicMilestone = milestoneIndex(game.score);
   classicBestAtStart = profile.best[difficulty];
   newBestShown = game.score > classicBestAtStart;
@@ -277,9 +285,14 @@ function endClassic() {
 function finishGameStats() {
   if (!game) return;
   const st = profile.stats;
-  st.gamesPlayed++;
-  st.linesCleared += game.linesCleared;
-  st.blocksPlaced += game.moves;
+  const again = statsFor?.game === game; // same game ending again after "Continue"
+  if (!again) {
+    st.gamesPlayed++;
+    ads.gameEnded();
+  }
+  st.linesCleared += game.linesCleared - (again ? statsFor!.lines : 0);
+  st.blocksPlaced += game.moves - (again ? statsFor!.moves : 0);
+  statsFor = { game, lines: game.linesCleared, moves: game.moves };
   st.bestCombo = Math.max(st.bestCombo, game.bestCombo);
   saveProfile();
   if (recordPlayToday() && profile.streak.count >= 2) toast('🔥', `${profile.streak.count}-day streak!`, 'Come back tomorrow to keep it going');
@@ -593,7 +606,7 @@ onTap('btn-diff-back', () => show('home'));
 onTap('btn-resume-saved', () => {
   const raw = localStorage.getItem(SAVE_KEY);
   const restored = raw ? Game.deserialize(raw) : null;
-  if (restored) startClassic(restored.game.difficulty, { game: restored.game, startTheme: Number(restored.data.startTheme) || 0 });
+  if (restored) startClassic(restored.game.difficulty, { game: restored.game, startTheme: Number(restored.data.startTheme) || 0, continued: !!restored.data.continued });
   else {
     localStorage.removeItem(SAVE_KEY);
     refreshHome();
@@ -622,18 +635,76 @@ onTap('btn-restart', () => {
   } else startLevel(mode.level);
 });
 onTap('btn-home', () => (mode.kind === 'level' && !isDaily(mode.level) ? openMap(mode.level.world) : show('home')));
-onTap('btn-again', () => mode.kind === 'classic' && startClassic(mode.difficulty));
-onTap('btn-over-home', () => show('home'));
+onTap('btn-again', () => leaveEndScreen(() => mode.kind === 'classic' && startClassic(mode.difficulty)));
+onTap('btn-over-home', () => leaveEndScreen(() => show('home')));
 
-onTap('btn-result-next', () => {
-  if (mode.kind !== 'level') return;
-  const l = mode.level;
-  if (isDaily(l)) show('home');
-  else if (l.number < LEVEL_COUNT) openIntro(getLevel(l.number + 1));
-  else openMap(l.world);
+onTap('btn-result-next', () =>
+  leaveEndScreen(() => {
+    if (mode.kind !== 'level') return;
+    const l = mode.level;
+    if (isDaily(l)) show('home');
+    else if (l.number < LEVEL_COUNT) openIntro(getLevel(l.number + 1));
+    else openMap(l.world);
+  }),
+);
+onTap('btn-result-retry', () => leaveEndScreen(() => mode.kind === 'level' && startLevel(mode.level)));
+onTap('btn-result-map', () => leaveEndScreen(resultBack));
+
+// ------------------------------------------------------------------ Ads
+
+function resultBack() {
+  if (mode.kind === 'level' && !isDaily(mode.level)) openMap(mode.level.world);
+  else show('home');
+}
+
+/** Leaving an end-of-game screen: an interstitial may show first (rules in ads.ts). */
+let leaving = false;
+async function leaveEndScreen(next: () => void) {
+  if (leaving) return;
+  leaving = true;
+  try {
+    await ads.maybeShowInterstitial();
+  } finally {
+    leaving = false;
+  }
+  next();
+}
+
+/** "Continue" on Classic game over: once per game, only if an ad is ready. */
+function refreshContinue() {
+  const btn = $<HTMLButtonElement>('btn-continue');
+  const can = current === 'over' && mode.kind === 'classic' && !continued && !!game && ads.rewardedAvailable();
+  btn.classList.toggle('hidden', !can);
+  btn.disabled = false;
+}
+ads.setRewardedListener(refreshContinue);
+
+onTap('btn-continue', async () => {
+  const btn = $<HTMLButtonElement>('btn-continue');
+  if (btn.disabled || !game || mode.kind !== 'classic' || continued) return;
+  btn.disabled = true;
+  const rewarded = await ads.showRewarded(); // true only after Google's reward callback
+  if (rewarded && game && game.continueWithFittingPieces()) {
+    continued = true;
+    clearTimeout(overTimer);
+    view.setGame(game);
+    view.popTray();
+    view.hints = game.rules.hints;
+    saveClassic();
+    updateHud();
+    show('game');
+    toast('▶', 'Continue!', '3 new pieces · your score is kept');
+  } else {
+    if (current === 'over') ads.showBanner();
+    refreshContinue();
+    if (!rewarded) toast('ℹ️', 'No reward this time', 'Watch the whole ad to continue');
+  }
 });
-onTap('btn-result-retry', () => mode.kind === 'level' && startLevel(mode.level));
-onTap('btn-result-map', () => (mode.kind === 'level' && !isDaily(mode.level) ? openMap(mode.level.world) : show('home')));
+
+onTap('btn-privacy', async () => {
+  const shown = await ads.showPrivacyOptions();
+  if (!shown) toast('🔒', 'Nothing to change here', 'Privacy choices are only needed in some regions');
+});
 
 onTap('btn-trophies', openTrophies);
 onTap('btn-trophies-close', () => show(returnTo));
@@ -659,11 +730,11 @@ App.addListener('backButton', () => {
     case 'pause': show('game'); break;
     case 'settings':
     case 'trophies': show(returnTo); break;
+    case 'over': leaveEndScreen(() => show('home')); break;
     case 'difficulty':
-    case 'over':
     case 'map': show('home'); break;
     case 'intro': introLevel && !isDaily(introLevel) ? openMap(mapWorld) : show('home'); break;
-    case 'result': mode.kind === 'level' && !isDaily(mode.level) ? openMap(mode.level.world) : show('home'); break;
+    case 'result': leaveEndScreen(resultBack); break;
     default: App.exitApp();
   }
 }).catch(() => {});
@@ -675,6 +746,7 @@ App.addListener('resume', () => unlockAudio()).catch(() => {});
 
 
 show('home');
+ads.initAds();
 
 // Test-only shortcuts (development server only; removed from the real app).
 if (import.meta.env.DEV) {

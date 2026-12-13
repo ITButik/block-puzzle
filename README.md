@@ -41,6 +41,13 @@ New builds install over the old one and keep your best score.
 - **Daily Challenge:** one puzzle per day, the same for everyone; a calendar ticks off the days you completed.
 - **Trophies:** 24 badges and your stats. A pop-up appears when you earn one.
 
+### What to try (Phase 3: test ads)
+All ads are Google's **test ads** (they say "Test Ad" and earn nothing). Ads need internet; offline, the game works normally with no ads.
+- **Banner:** a small ad strip at the bottom of **Home** and **Game over / level result**, with a gap and thin line above it. There is **never** a banner while you play.
+- **Continue:** on Classic "No more moves", tap the orange **Continue** button, watch the test ad to the end, and you get 3 new pieces that fit, with your score kept. Only once per game, at most 10 a day. If you close the ad early, you get no reward. If no ad is ready, the button is hidden.
+- **Full-screen ad:** only when you leave a finished game, never in your first 2 games, then at most once every 3 games and at least 2 minutes apart.
+- **Privacy options:** in Settings. Google's consent form only appears in regions that require it (e.g. Europe/UK), so in India it usually says nothing needs changing.
+
 ## One-time setup: test signing key (GitHub Secrets)
 
 The builds are signed with one fixed test key so each new APK installs over the old one. The key is stored as two GitHub Secrets:

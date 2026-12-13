@@ -79,6 +79,29 @@ export class Game {
     this.tray = tray;
   }
 
+  /**
+   * Reward for "Continue" (after a rewarded ad): replaces the tray with 3 random
+   * pieces that each fit somewhere on the board. Keeps the score. Returns false if
+   * the board is completely full (nothing could fit).
+   */
+  continueWithFittingPieces(): boolean {
+    const dot = shapeById('dot')!;
+    if (!fitsAnywhere(this.board, dot)) return false;
+    this.tray = [0, 1, 2].map(() => {
+      let shape = dot;
+      for (let i = 0; i < 40; i++) {
+        const s = randomShape(this.rng, this.difficulty);
+        if (fitsAnywhere(this.board, s)) {
+          shape = s;
+          break;
+        }
+      }
+      return { shape, color: Math.floor(this.rng() * COLOR_COUNT) };
+    });
+    this.over = false;
+    return true;
+  }
+
   canPlace(shape: Shape, row: number, col: number) {
     return canPlace(this.board, shape, row, col);
   }

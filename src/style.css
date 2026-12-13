@@ -224,3 +224,26 @@ h2 { font-size: 26px; font-weight: 800; margin-bottom: 4px; }
 
 /* Theme background layers (cross-fade when the theme changes) */
 .theme-bg { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 1s ease; pointer-events: none; }
+
+/* ---- Ads (Phase 3) ---- */
+:root { --banner-h: 0px; }
+/* Keep Home / end-of-game content clear of the banner, with a visible gap and divider. */
+body.with-banner #screen-home,
+body.with-banner #screen-over,
+body.with-banner #screen-result { padding-bottom: calc(var(--banner-h) + 20px); }
+body.with-banner #screen-home::after,
+body.with-banner #screen-over::after,
+body.with-banner #screen-result::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: calc(var(--banner-h) + 8px);
+  height: 1px; background: rgba(255, 255, 255, 0.18);
+}
+body.with-banner .version { bottom: calc(var(--banner-h) + 14px); }
+.fake-banner { display: none; }
+body.fake-ads .fake-banner {
+  display: flex; position: fixed; left: 0; right: 0; bottom: 0; height: var(--banner-h); z-index: 50;
+  align-items: center; justify-content: center; background: #eee; color: #555; font: 600 13px system-ui;
+}
+.btn.reward { background: linear-gradient(180deg, #ffb020, #ff7a1a); font-size: 21px; }
+.btn.reward small { font-size: 12px; font-weight: 700; opacity: 0.95; margin-top: 4px; }
+.btn.reward:disabled { opacity: 0.6; }
+.btn.small-btn { min-height: 44px; font-size: 16px; background: #323a72; }
