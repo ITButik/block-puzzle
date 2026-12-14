@@ -7,7 +7,7 @@ import { GameView } from './view';
 import { settings, saveSettings } from './settings';
 import { sfx, unlockAudio, suspendAudio } from './audio';
 import { haptics } from './haptics';
-import { drawBlock } from './blocks';
+import { drawBlock, drawStone } from './blocks';
 import { initBackground, setBackground } from './backgrounds';
 import { THEMES, Theme, milestoneIndex } from './themes';
 import { profile, saveProfile, today, recordPlayToday, currentStreak, unlockTheme, totalLevelStars } from './profile';
@@ -326,6 +326,16 @@ function openMap(world?: number) {
   show('map');
 }
 
+const MAP_DECO: Record<string, string[]> = {
+  gem: ['✨', '💎'],
+  ice: ['❄️', '✨'],
+  lava: ['🔥', '✨'],
+  galaxy: ['🪐', '⭐', '✨'],
+  gold: ['💰', '✨', '👑'],
+};
+const NODE_GAP = 92; // vertical space between levels on the trail
+
+/** Adventure map: levels as gem blocks on a winding trail that climbs upwards. */
 function renderMap() {
   const t = THEMES[mapWorld];
   const el = screens.map;
@@ -334,35 +344,116 @@ function renderMap() {
   $('map-world-num').textContent = `World ${mapWorld + 1} of ${WORLDS.length}`;
   let stars = 0;
   for (let i = 0; i < LEVELS_PER_WORLD; i++) stars += profile.levelStars[mapWorld * LEVELS_PER_WORLD + i] ?? 0;
-  $('map-stars').textContent = `★ ${stars} / ${LEVELS_PER_WORLD * 3}`;
+  const maxStars = LEVELS_PER_WORLD * 3;
+  $('map-stars').textContent = `★ ${stars} / ${maxStars}`;
+  $('map-bar-fill').style.width = `${(stars / maxStars) * 100}%`;
   ($('btn-world-prev') as HTMLButtonElement).disabled = mapWorld === 0;
   ($('btn-world-next') as HTMLButtonElement).disabled = mapWorld === WORLDS.length - 1;
   const unlocked = worldUnlocked(mapWorld);
   $('map-locked').classList.toggle('hidden', unlocked);
-  const grid = $('map-grid');
-  grid.innerHTML = '';
+
+  const scroll = $('map-scroll');
+  const path = $('map-path');
+  path.innerHTML = '';
+  const w = scroll.clientWidth || window.innerWidth;
+  const top = 190; // room for the header + boss crown
+  const bottom = 120; // room for the world arrows
+  const h = top + bottom + (LEVELS_PER_WORLD - 1) * NODE_GAP;
+  path.style.height = `${h}px`;
+  const swing = Math.min(110, w * 0.3);
+  const pos = (i: number) => ({ x: w / 2 + Math.sin(i * 0.95) * swing, y: h - bottom - i * NODE_GAP });
+
+  // The trail
   const hi = highestUnlocked();
+  const firstN = mapWorld * LEVELS_PER_WORLD + 1;
+  const doneUpTo = Math.max(0, Math.min(LEVELS_PER_WORLD - 1, hi - firstN)); // index of the last reachable level
+  const seg = (from: number, to: number) => {
+    let d = '';
+    for (let i = from; i <= to; i++) {
+      const p = pos(i);
+      if (i === from) d += `M${p.x},${p.y}`;
+      else {
+        const q = pos(i - 1);
+        const my = (q.y + p.y) / 2;
+        d += ` C${q.x},${my} ${p.x},${my} ${p.x},${p.y}`;
+      }
+    }
+    return d;
+  };
+  const all = seg(0, LEVELS_PER_WORLD - 1);
+  const done = unlocked && doneUpTo > 0 ? seg(0, doneUpTo) : '';
+  path.insertAdjacentHTML(
+    'beforeend',
+    `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">
+      <path d="${all}" stroke="rgba(0,0,0,0.28)" stroke-width="18" fill="none" stroke-linecap="round"/>
+      <path d="${all}" stroke="rgba(255,255,255,0.45)" stroke-width="4" stroke-dasharray="2 12" fill="none" stroke-linecap="round"/>
+      ${done ? `<path d="${done}" stroke="#ffd43b" stroke-width="5" stroke-dasharray="2 12" fill="none" stroke-linecap="round"/>` : ''}
+    </svg>`,
+  );
+
+  // Decorations on the sides (fixed per world, so they don't jump around)
+  const rnd = seeded(1000 + mapWorld);
+  const deco = MAP_DECO[t.id] ?? MAP_DECO.gem;
+  for (let k = 0; k < 14; k++) {
+    const y = top - 60 + rnd() * (h - top);
+    const left = rnd() < 0.5;
+    const x = left ? 14 + rnd() * w * 0.14 : w - 14 - rnd() * w * 0.14;
+    const d = document.createElement('div');
+    d.className = 'map-deco';
+    d.textContent = deco[Math.floor(rnd() * deco.length)];
+    d.style.left = `${x}px`;
+    d.style.top = `${y}px`;
+    d.style.fontSize = `${16 + rnd() * 14}px`;
+    path.appendChild(d);
+  }
+
+  // Level nodes
+  let currentY = h - bottom;
   for (let i = 0; i < LEVELS_PER_WORLD; i++) {
-    const n = mapWorld * LEVELS_PER_WORLD + i + 1;
+    const n = firstN + i;
+    const ok = unlocked && levelUnlocked(n);
+    const s = profile.levelStars[n - 1] ?? 0;
+    const current = ok && n === hi && s === 0;
+    const boss = i === LEVELS_PER_WORLD - 1;
+    const size = current ? 66 : boss ? 64 : 56;
+    const p = pos(i);
     const b = document.createElement('button');
-    b.className = 'lvl';
-    b.style.setProperty('--lvl', t.palette[i % 8]);
-    const ok = levelUnlocked(n);
-    if (!ok) {
-      b.classList.add('locked');
-      b.style.setProperty('--lvl', t.empty);
-      b.innerHTML = '🔒';
-    } else {
-      const s = profile.levelStars[n - 1] ?? 0;
-      b.innerHTML = `${n}<small>${'★'.repeat(s)}<i>${'★'.repeat(3 - s)}</i></small>`;
-      if (n === hi && s === 0) b.classList.add('current');
+    b.className = 'map-node' + (ok ? '' : ' locked') + (current ? ' current' : '');
+    b.style.left = `${p.x}px`;
+    b.style.top = `${p.y}px`;
+    const gem = document.createElement('span');
+    gem.className = 'gem';
+    gem.style.width = gem.style.height = `${size}px`;
+    const dpr = Math.min(window.devicePixelRatio || 1, 3);
+    const cv = document.createElement('canvas');
+    cv.width = cv.height = Math.round(size * dpr);
+    const g = cv.getContext('2d')!;
+    if (ok) drawBlock(g, cv.width, t.palette[i % 8]);
+    else drawStone(g, cv.width, false);
+    gem.appendChild(cv);
+    gem.insertAdjacentHTML('beforeend', `<span class="num">${ok ? n : '🔒'}</span>`);
+    b.appendChild(gem);
+    if (ok) b.insertAdjacentHTML('beforeend', `<span class="stars">${'★'.repeat(s)}<i>${'★'.repeat(3 - s)}</i></span>`);
+    if (boss) b.insertAdjacentHTML('afterbegin', '<span class="crown">👑</span>');
+    if (current) {
+      b.insertAdjacentHTML('afterbegin', '<span class="flag">▶ PLAY</span>');
+      currentY = p.y;
+    }
+    if (ok) {
       b.addEventListener('click', () => {
         sfx.click();
         openIntro(getLevel(n));
       });
     }
-    grid.appendChild(b);
+    path.appendChild(b);
   }
+  // Scroll so the current level is in the middle of the screen
+  if (!unlocked) currentY = h - bottom;
+  else if (hi >= firstN + LEVELS_PER_WORLD) currentY = pos(LEVELS_PER_WORLD - 1).y; // world finished: show the top
+  else currentY = pos(Math.max(0, hi - firstN)).y;
+  requestAnimationFrame(() => {
+    scroll.scrollTop = Math.max(0, currentY - scroll.clientHeight / 2);
+  });
 }
 
 function openIntro(level: Level) {
@@ -590,7 +681,32 @@ function refreshDifficultyBests() {
   document.querySelectorAll<HTMLElement>('[data-best]').forEach((el) => {
     el.textContent = String(profile.best[el.dataset.best as Difficulty] ?? 0);
   });
+  // Mark the difficulty played last
+  document.querySelectorAll<HTMLElement>('.diff-card').forEach((c) => {
+    c.classList.toggle('last', c.dataset.diff === settings.difficulty && profile.stats.gamesPlayed > 0);
+  });
 }
+
+// Difficulty badges: 1, 2 or 3 gems (more gems = harder)
+(() => {
+  const sets: Record<string, [number, number, number][]> = {
+    // [color, x, y] in units of one gem
+    easy: [[3, 0.5, 0.5]],
+    medium: [[5, 0, 1], [4, 1, 0]],
+    hard: [[0, 0, 1], [1, 1, 1], [6, 0.5, 0]],
+  };
+  const dpr = Math.min(window.devicePixelRatio || 1, 3);
+  document.querySelectorAll<HTMLCanvasElement>('canvas.diff-badge').forEach((cv) => {
+    const list = sets[cv.dataset.gems!];
+    const size = 58, gem = list.length === 1 ? 30 : list.length === 2 ? 22 : 20;
+    cv.width = cv.height = Math.round(size * dpr);
+    const g = cv.getContext('2d')!;
+    const off = (size - gem * 2) / 2;
+    for (const [c, x, y] of list) {
+      g.drawImage(smallBlockCanvas(THEMES[0], c, gem), (off + x * gem) * dpr, (off + y * gem) * dpr);
+    }
+  });
+})();
 
 onTap('btn-classic', () => {
   refreshDifficultyBests();

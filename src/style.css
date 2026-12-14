@@ -134,7 +134,7 @@ h2 { font-size: 26px; font-weight: 800; margin-bottom: 4px; }
 .icon-btn.corner.right { right: 16px; }
 .icon-btn.corner { position: absolute; top: calc(14px + env(safe-area-inset-top)); }
 .big-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.1; min-height: 66px; }
-.big-btn small, .btn.diff small { font-size: 13px; font-weight: 700; opacity: 0.85; margin-top: 3px; }
+.big-btn small { font-size: 13px; font-weight: 700; opacity: 0.85; margin-top: 3px; }
 .btn.adventure { background: #7b4dff; }
 .btn.daily { background: #ff8a2a; }
 .chip { background: rgba(255,138,42,0.18); color: #ffb36b; padding: 6px 14px; border-radius: 20px; font-weight: 700; }
@@ -142,34 +142,102 @@ h2 { font-size: 26px; font-weight: 800; margin-bottom: 4px; }
 
 /* ---- Difficulty ---- */
 .sub { color: #aab3e6; font-size: 15px; text-align: center; }
-.btn.diff { display: flex; flex-direction: column; align-items: center; min-height: 64px; }
-.btn.diff.easy { background: #38c172; }
-.btn.diff.medium { background: #2f8fff; }
-.btn.diff.hard { background: #e0435a; }
 
-/* ---- Adventure map ---- */
-.overlay.map { justify-content: flex-start; padding-top: calc(14px + env(safe-area-inset-top)); background: var(--map-bg, #1a1f3d); }
-.map-head .icon-btn { color: #fff; font-size: 26px; }
-.map-head { width: 100%; display: flex; align-items: center; justify-content: space-between; }
-.icon-btn.ghost { visibility: hidden; }
-.map-title { text-align: center; }
-#map-world { font-size: 26px; font-weight: 900; }
-#map-stars { color: #ffd43b; font-weight: 800; font-size: 15px; }
-.map-nav { display: flex; align-items: center; gap: 16px; color: #aab3e6; font-weight: 700; }
-.map-nav .icon-btn { width: 44px; height: 44px; color: #fff; font-size: 18px; }
-.map-nav .icon-btn:disabled { opacity: 0.3; }
-.map-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; width: min(360px, 100%); margin-top: 8px; }
-.lvl {
-  aspect-ratio: 1; border: none; border-radius: 16px; color: #fff; font-size: 22px; font-weight: 900;
-  background: var(--lvl, #3a4380); box-shadow: inset 0 -5px 0 rgba(0,0,0,0.25);
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+/* ---- Adventure map: winding gem trail ---- */
+.overlay.map { padding: 0; justify-content: flex-start; background: var(--map-bg, #1a1f3d); }
+.map-scroll { position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+.map-scroll::-webkit-scrollbar { display: none; }
+.map-path { position: relative; width: 100%; }
+.map-path svg { position: absolute; left: 0; top: 0; pointer-events: none; }
+.map-deco { position: absolute; font-size: 22px; opacity: 0.38; pointer-events: none; transform: translate(-50%, -50%); }
+.map-head {
+  position: absolute; top: 0; left: 0; right: 0; z-index: 3;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: calc(12px + env(safe-area-inset-top)) 14px 34px;
+  background: linear-gradient(180deg, rgba(8, 8, 24, 0.85) 55%, rgba(8, 8, 24, 0));
+  pointer-events: none;
 }
-.lvl small { font-size: 11px; letter-spacing: 1px; color: #ffd43b; }
-.lvl small i { font-style: normal; color: rgba(255,255,255,0.25); }
-.lvl.locked { opacity: 0.35; font-size: 18px; }
-.lvl.current { outline: 3px solid #fff; animation: pulse 1.2s ease-in-out infinite; }
-.lvl:active { transform: translateY(2px); }
-.map-locked { color: #aab3e6; text-align: center; font-weight: 700; margin-top: 12px; }
+.map-head > * { pointer-events: auto; }
+.map-head .icon-btn { color: #fff; font-size: 24px; }
+.icon-btn.ghost { visibility: hidden; }
+.map-title { text-align: center; flex: 1; }
+#map-world { font-size: 23px; font-weight: 900; }
+.map-bar { width: 150px; height: 8px; margin: 6px auto 3px; border-radius: 5px; background: rgba(0, 0, 0, 0.4); overflow: hidden; }
+.map-bar i { display: block; height: 100%; width: 0; border-radius: 5px; background: linear-gradient(90deg, #ffd43b, #ffae00); transition: width 0.4s ease; }
+#map-stars { color: #ffd43b; font-weight: 800; font-size: 13px; }
+.map-nav {
+  position: absolute; z-index: 3; left: 0; right: 0; bottom: calc(14px + env(safe-area-inset-bottom));
+  display: flex; align-items: center; justify-content: center; gap: 14px; color: #fff; font-weight: 800;
+  pointer-events: none;
+}
+.map-nav > * { pointer-events: auto; }
+#map-world-num { background: rgba(8, 8, 24, 0.7); padding: 8px 16px; border-radius: 14px; font-size: 15px; }
+.map-nav .icon-btn { width: 46px; height: 46px; color: #fff; font-size: 18px; background: rgba(8, 8, 24, 0.7); }
+.map-nav .icon-btn:disabled { opacity: 0.3; }
+.map-locked {
+  position: absolute; z-index: 3; left: 24px; right: 24px; top: 46%;
+  background: rgba(8, 8, 24, 0.85); border-radius: 18px; padding: 18px; color: #fff; text-align: center; font-weight: 800;
+}
+.map-node {
+  position: absolute; transform: translate(-50%, -50%); background: none; border: none; padding: 0; color: #fff;
+  display: flex; flex-direction: column; align-items: center;
+}
+.map-node .gem { position: relative; display: block; }
+.map-node .gem canvas { display: block; width: 100%; height: 100%; }
+.map-node .num {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  font-size: 22px; font-weight: 900; text-shadow: 0 2px 0 rgba(0, 0, 0, 0.4);
+}
+.map-node.locked .num { font-size: 18px; }
+.map-node.locked { opacity: 0.6; }
+.map-node .stars {
+  margin-top: -7px; position: relative; background: rgba(0, 0, 0, 0.55); border-radius: 10px; padding: 1px 7px;
+  font-size: 12px; letter-spacing: 1px; color: #ffd43b; line-height: 1.4;
+}
+.map-node .stars i { font-style: normal; color: rgba(255, 255, 255, 0.25); }
+.map-node:active .gem { transform: scale(0.94); }
+.map-node.current .stars { margin-top: 2px; }
+.map-node.current .gem::before {
+  content: ''; position: absolute; inset: -9px; border-radius: 22px; border: 3px solid #fff;
+  box-shadow: 0 0 22px rgba(255, 255, 255, 0.55); animation: pulse 1.2s ease-in-out infinite;
+}
+.map-node .flag {
+  position: absolute; top: -40px; background: #fff; color: #1a1f3d; font-weight: 900; font-size: 13px;
+  padding: 4px 10px; border-radius: 10px; white-space: nowrap; animation: bob 1.6s ease-in-out infinite;
+}
+.map-node .flag::after {
+  content: ''; position: absolute; left: 50%; bottom: -6px; margin-left: -6px;
+  border: 6px solid transparent; border-top-color: #fff; border-bottom: 0;
+}
+.map-node .crown { position: absolute; top: -30px; font-size: 26px; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.4)); }
+
+/* ---- Classic: difficulty cards ---- */
+.diff-panel { gap: 12px; }
+.diff-panel .sub { margin-top: -6px; }
+.diff-card {
+  position: relative; width: 100%; display: flex; align-items: center; gap: 12px; padding: 12px;
+  border: none; border-radius: 18px; color: #fff; text-align: left;
+  background: linear-gradient(90deg, var(--c1), var(--c2)); box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.25);
+}
+.diff-card:active { transform: translateY(2px); }
+.diff-card.easy { --c1: #2fbf6a; --c2: #249a55; }
+.diff-card.medium { --c1: #2f8fff; --c2: #2468cc; }
+.diff-card.hard { --c1: #e8455c; --c2: #b8303f; }
+.diff-card.last { outline: 3px solid #fff; outline-offset: 0; }
+.diff-badge { width: 58px; height: 58px; flex: none; border-radius: 14px; background: rgba(0, 0, 0, 0.22); }
+.diff-text { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.diff-text b { font-size: 21px; font-weight: 900; line-height: 1.15; }
+.diff-text small { font-size: 12.5px; font-weight: 600; opacity: 0.92; white-space: nowrap; }
+.diff-text .chip { font-style: normal; background: rgba(0, 0, 0, 0.25); border-radius: 8px; padding: 1px 6px; margin-left: 2px; font-size: 11px; }
+.diff-best { flex: none; text-align: right; display: flex; flex-direction: column; }
+.diff-best small { font-size: 10px; letter-spacing: 1px; font-weight: 800; opacity: 0.8; }
+.diff-best b { font-size: 20px; font-weight: 900; color: #fff4b0; }
+.diff-tag {
+  display: none; position: absolute; top: -9px; right: 14px; background: #ffd43b; color: #3a2a00;
+  font-size: 10px; font-weight: 900; padding: 3px 8px; border-radius: 10px; letter-spacing: 0.5px;
+}
+.diff-card.last .diff-tag { display: block; }
+.text-btn { background: none; border: none; color: #aab3e6; font-size: 17px; font-weight: 800; padding: 8px 16px; }
 
 /* ---- Intro / result ---- */
 .goal-card { display: flex; align-items: center; gap: 14px; background: rgba(0,0,0,0.25); border-radius: 16px; padding: 14px 18px; width: 100%; font-size: 20px; font-weight: 800; }

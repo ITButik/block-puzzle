@@ -45,21 +45,41 @@
 
     <!-- ===== Classic: choose difficulty ===== -->
     <div id="screen-difficulty" class="overlay dim hidden">
-      <div class="panel">
+      <div class="panel diff-panel">
         <h2>Classic</h2>
-        <div class="sub">Choose your difficulty</div>
-        <button class="btn diff easy" data-diff="easy"><span>Easy</span><small>Smaller pieces · hints · Best <b data-best="easy">0</b></small></button>
-        <button class="btn diff medium" data-diff="medium"><span>Medium</span><small>Balanced · Best <b data-best="medium">0</b></small></button>
-        <button class="btn diff hard" data-diff="hard"><span>Hard</span><small>Big pieces · ×1.5 points · Best <b data-best="hard">0</b></small></button>
-        <button id="btn-diff-back" class="btn">Back</button>
+        <div class="sub">Pick your challenge</div>
+        <button class="diff-card easy" data-diff="easy">
+          <span class="diff-tag">LAST PLAYED</span>
+          <canvas class="diff-badge" data-gems="easy"></canvas>
+          <span class="diff-text"><b>Easy</b><small>Small pieces · hints</small></span>
+          <span class="diff-best"><small>BEST</small><b data-best="easy">0</b></span>
+        </button>
+        <button class="diff-card medium" data-diff="medium">
+          <span class="diff-tag">LAST PLAYED</span>
+          <canvas class="diff-badge" data-gems="medium"></canvas>
+          <span class="diff-text"><b>Medium</b><small>Balanced pieces</small></span>
+          <span class="diff-best"><small>BEST</small><b data-best="medium">0</b></span>
+        </button>
+        <button class="diff-card hard" data-diff="hard">
+          <span class="diff-tag">LAST PLAYED</span>
+          <canvas class="diff-badge" data-gems="hard"></canvas>
+          <span class="diff-text"><b>Hard</b><small>Big pieces <i class="chip">×1.5 pts</i></small></span>
+          <span class="diff-best"><small>BEST</small><b data-best="hard">0</b></span>
+        </button>
+        <button id="btn-diff-back" class="text-btn">← Back</button>
       </div>
     </div>
 
     <!-- ===== Adventure map ===== -->
     <div id="screen-map" class="overlay map hidden">
+      <div id="map-scroll" class="map-scroll"><div id="map-path" class="map-path"></div></div>
       <div class="map-head">
         <button id="btn-map-home" class="icon-btn" aria-label="Home">⌂</button>
-        <div class="map-title"><div id="map-world">Gem World</div><small id="map-stars">★ 0 / 60</small></div>
+        <div class="map-title">
+          <div id="map-world">Gem World</div>
+          <div class="map-bar"><i id="map-bar-fill"></i></div>
+          <small id="map-stars">★ 0 / 60</small>
+        </div>
         <span class="icon-btn ghost"></span>
       </div>
       <div class="map-nav">
@@ -67,7 +87,6 @@
         <div id="map-world-num">World 1 of 5</div>
         <button id="btn-world-next" class="icon-btn" aria-label="Next world">▶</button>
       </div>
-      <div id="map-grid" class="map-grid"></div>
       <div id="map-locked" class="map-locked hidden">🔒 Finish the last level of the previous world to unlock</div>
     </div>
 
