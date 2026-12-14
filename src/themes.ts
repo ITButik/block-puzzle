@@ -57,9 +57,8 @@ export const THEMES: Theme[] = [
 
 /**
  * Classic-mode score needed for each next theme.
- * NOTE: set low on purpose so it is easy to test. Planned real values: 0, 1000, 2500, 5000, 10000.
  */
-export const THEME_MILESTONES = [0, 50, 100, 150, 200];
+export const THEME_MILESTONES = [0, 500, 1000, 2000, 5000];
 
 /** How many milestones the score has passed (0..4). */
 export function milestoneIndex(score: number): number {
